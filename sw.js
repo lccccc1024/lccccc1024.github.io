@@ -1,4 +1,4 @@
-const CACHE = 'xianhua-e3cf793d57fc1b6f';
+const CACHE = 'xianhua-0d1e7a3d58f4678d';
 const ASSETS = ['/', '/css/global.css', '/css/tokens.css', '/css/layout.css', '/css/components.css', '/css/home.css', '/js/theme-toggle.js', '/js/cmdk.js', '/search.json', '/lccccc1024.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
