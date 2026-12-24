@@ -1,4 +1,7 @@
 (function() {
+  if (window.__xianhuaTocBound) return;
+  window.__xianhuaTocBound = true;
+
   let boundScroll;
 
   function cleanup() {
@@ -101,6 +104,7 @@
     window.addEventListener('scroll', boundScroll, { passive: true });
   }
 
+  document.addEventListener('astro:page-load', buildTOC);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', buildTOC);
   } else {

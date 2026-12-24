@@ -1,5 +1,7 @@
 (function() {
   'use strict';
+  if (window.__xianhuaUiEnhanceBound) return;
+  window.__xianhuaUiEnhanceBound = true;
 
   function init() {
     // Code block language labels
@@ -49,6 +51,7 @@
     // 见 public/css/components.css 的「动效契约」
   }
 
+  document.addEventListener('astro:page-load', init);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

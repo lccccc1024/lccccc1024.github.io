@@ -1,13 +1,13 @@
 (function() {
-    let boundMessage, boundClick;
+    if (window.__xianhuaThemeToggleBound) return;
+    window.__xianhuaThemeToggleBound = true;
+
+    let boundMessage, boundClick, boundBtn;
 
     function cleanup() {
         if (boundMessage) window.removeEventListener('message', boundMessage);
-        if (boundClick) {
-            let btn = document.getElementById('theme-toggle-nav');
-            if (btn) btn.removeEventListener('click', boundClick);
-        }
-        boundMessage = boundClick = null;
+        if (boundClick && boundBtn) boundBtn.removeEventListener('click', boundClick);
+        boundMessage = boundClick = boundBtn = null;
     }
 
     function init() {
@@ -74,11 +74,13 @@
                 root.classList.remove('dark-mode-transitioning');
             }, 400);
         };
+        boundBtn = btn;
         btn.addEventListener('click', boundClick);
 
         updateIcon();
     }
 
+    document.addEventListener('astro:page-load', init);
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {

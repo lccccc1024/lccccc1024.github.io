@@ -3,16 +3,23 @@
  * 点击文章中的图片可放大查看（单例模式）
  */
 (function() {
+    if (window.__xianhuaLightboxBound) return;
+    window.__xianhuaLightboxBound = true;
+
     let lightbox, lightboxImg;
     let boundKeydown;
 
     function cleanup() {
         if (boundKeydown) document.removeEventListener('keydown', boundKeydown);
         boundKeydown = null;
+        if (lightbox && lightbox.classList.contains('active')) {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
     }
 
     function init(img) {
-        if (!lightbox) {
+        if (!lightbox || !document.body.contains(lightbox)) {
             lightbox = document.createElement('div');
             lightbox.className = 'lightbox-overlay';
             lightbox.setAttribute('role', 'dialog');
@@ -76,5 +83,6 @@
         };
         document.addEventListener('keydown', boundKeydown);
     }
+document.addEventListener('astro:page-load', init_lightbox);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init_lightbox); else init_lightbox();
 })();

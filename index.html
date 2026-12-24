@@ -1,37 +1,350 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://giscus.app; style-src 'self' 'unsafe-inline' https://giscus.app https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self' https://giscus.app; base-uri 'self'; form-action 'self'"><title>首页 | 闲话</title><meta name="description" content="分享日常杂记、技术笔记的极简博客"><link rel="canonical" href="https://blog.950922.xyz/"><meta property="og:type" content="website"><meta property="og:title" content="首页 | 闲话"><meta property="og:description" content="分享日常杂记、技术笔记的极简博客"><meta property="og:url" content="https://blog.950922.xyz/"><meta property="og:site_name" content="闲话"><meta property="og:image" content="https://blog.950922.xyz/lccccc1024.png"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="首页 | 闲话"><meta name="twitter:description" content="分享日常杂记、技术笔记的极简博客"><meta name="twitter:image" content="https://blog.950922.xyz/lccccc1024.png"><link rel="shortcut icon" type="image/png" href="/lccccc1024.png"><link rel="manifest" href="/manifest.json"><meta name="theme-color" id="meta-theme-color" content="#faf9f6"><link rel="alternate" type="application/rss+xml" title="闲话" href="/feed.xml"><link rel="stylesheet" href="/css/global.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/layout.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/home.css"><script>
-    // Prevent FOUC: set dark class before paint
+    // Prevent FOUC: set dark class before paint and preserve across view transitions
     (() => {
-      const t = localStorage.getItem('theme');
-      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (t === 'dark' || (!t && p)) {
-        document.documentElement.classList.add('dark');
-        const m = document.getElementById('meta-theme-color');
-        if (m) m.setAttribute('content', '#141413');
+      const applyTheme = (doc) => {
+        const t = localStorage.getItem('theme');
+        const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = t === 'dark' || (!t && p);
+        doc.documentElement.classList.toggle('dark', isDark);
+        const m = doc.getElementById('meta-theme-color');
+        if (m) m.setAttribute('content', isDark ? '#141413' : '#faf9f6');
+      };
+      applyTheme(document);
+      if (!window.__xianhuaThemeSwapBound) {
+        window.__xianhuaThemeSwapBound = true;
+        document.addEventListener('astro:before-swap', (e) => {
+          applyTheme(e.newDocument);
+        });
       }
     })();
-  </script></head><body><a href="#main-content" class="skip-link">跳到主要内容</a><div class="progress-bar" id="progress-bar" role="progressbar" aria-hidden="true"></div><span class="read-progress-text" id="read-progress-text"></span><header class="top"><a class="wordmark" href="/">闲话</a><nav class="top-nav" aria-label="站点导航"><a href="/archive/">归档</a><div class="nav-drop"><a href="/readlist/" class="nav-drop-trigger">清单</a><div class="nav-drop-menu"><div class="nav-drop-panel"><a href="/readlist/">阅读清单</a><a href="/light/">电影清单</a><a href="/want/">心愿单</a><a href="/places/">足迹地图</a></div></div></div><a href="/tags/">标签</a><a href="/categories/">分类</a><a href="/stats/">统计</a><a href="/random/">随便看看</a><a href="/about/">关于</a></nav><div class="top-actions"><button id="search-trigger" class="search-trigger" type="button" data-cmdk-trigger aria-label="站内搜索" title="站内搜索 (Ctrl+K 或 /)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span class="search-trigger-label">搜索</span><kbd class="search-trigger-kbd">⌘K</kbd></button><a href="/feed.xml" class="top-rss" title="RSS 订阅">RSS</a><button id="theme-toggle-nav" class="theme-toggle-nav" aria-label="切换深色/浅色主题"><span class="theme-icon-nav"></span></button><button class="nav-hamburger" id="nav-hamburger" aria-label="菜单" aria-expanded="false" aria-controls="nav-overlay" type="button"><span></span><span></span><span></span></button></div></header><main class="page-content" id="main-content" aria-label="内容"><div class="wrapper"><section class="intro"><p class="kicker">ASA'S JOURNAL · 2021 — 2026</p><h1 class="hero-title">闲话之间，<br>留住日常。</h1><p class="lede">一些生活的切片，一些折腾的笔记。把值得记住的事，慢慢写下来。</p><p class="links"><a href="/archive/">翻开归档 →</a><a href="/about/">关于这个小站</a></p></section><section class="feed"><div class="feed-head"><h2>最近写下的</h2><span>40 POSTS</span></div><div class="feed-year">2026</div><a class="feed-row" href="/posts/2026-08-17-intel近5年消费级cpu整理/"><time datetime="2026-08-17">2026.08.17</time><div><h3>intel近5年消费级cpu整理</h3><p>说明 桌面格式 ：PL1(基础TDP) / MTP(最大睿频功耗) 笔记本格式 ：PL1(基础功耗) / MTP(最大睿频功耗) PL1 ：长时…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2026-08-16-kindle越狱与koreader安装全记录/"><time datetime="2026-08-16">2026.08.16</time><div><h3>Kindle越狱与KOReader安装全记录</h3><p>一、背景 项目 设备 1 设备 2 : : : 型号 Kindle 8 代 Kindle 7 代基础款 年份 2016 2014 代号 KT3…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2026-04-04-写点什么1/"><time datetime="2026-04-04">2026.04.04</time><div><h3>写点什么1</h3><p>2026年04月04日·星期六·晴 1. 距离上一次写点什么已经过了近半年的时间，时间是过的越来越快了。最近这半年以来AI的发展可以说是日新月异…</p></div><span class="cat">杂记</span></a><div class="feed-year">2025</div><a class="feed-row" href="/posts/2025-11-21-杂记11/"><time datetime="2025-11-21">2025.11.21</time><div><h3>杂记11</h3><p>2025年11月21日·星期五·晴 1. 最近终于入手了人生中的第一台真正意义上的相机，尼康Z30小套。虽然这只能算是最入门级的半画幅微单，但应…</p></div><span class="cat">杂记</span></a><a class="feed-row" href="/posts/2025-06-16-fnosnastool搭建全自动观影追剧/"><time datetime="2025-06-16">2025.06.16</time><div><h3>fnos+nastool搭建全自动观影追剧</h3><p>前言 虽然早就在家里搭了NAS，但是一直都没有真正发挥出作用来。借着最近Alist被收购不再可靠的缘由研究了一下自动观影追剧的流程，顺便写个文档…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2025-05-28-杂记10/"><time datetime="2025-05-28">2025.05.28</time><div><h3>杂记10</h3><p>2025年5月28日 · 星期三 · 小雨转晴 一大早就收到手机推送的暴雨预警，等了一天都没来，下午甚至还变成了晴天。 愿日常的琐碎，终将组成完…</p></div><span class="cat">杂记</span></a><a class="feed-row" href="/posts/2025-04-25-使用githubpicgo搭建免费图床/"><time datetime="2025-04-25">2025.04.25</time><div><h3>使用GitHub+picgo搭建免费图床</h3><p>前言 最近尝试把工作中写的文档进行整理，以备不时之需，结果发现没办法把图片上传到文章中并且正常显示，一番学习之后找到一个简单方便的方法，就是 G…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2025-04-24-kms服务器搭建/"><time datetime="2025-04-24">2025.04.24</time><div><h3>kms服务器搭建</h3><p>一、前言 vlmcsd 是一个开源的 KMS 激活服务器模拟器,主要用于在局域网环境下模拟微软官方的 Key Management Servic…</p></div><span class="cat">技术</span></a></section><div class="more"><a href="/archive/">查看全部 40 篇</a></div></div></main><footer class="site-footer"><div class="footer-inner"><span class="footer-copy">&copy; 2026 Lcc</span><span class="footer-powered">把日常写成值得回看的片段 · Astro</span></div></footer><div class="nav-overlay" id="nav-overlay" aria-hidden="true"><ul class="nav-overlay-links"><li class="overlay-search-wrap"><button type="button" class="nav-overlay-search" data-cmdk-trigger><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>搜索文章…</span></button></li><li><a href="/">首页</a></li><li><a href="/archive/">归档</a></li><li><a href="/tags/">标签</a></li><li><a href="/categories/">分类</a></li><li class="overlay-section">清单</li><li class="overlay-sub"><a href="/light/">电影清单</a></li><li class="overlay-sub"><a href="/readlist/">阅读清单</a></li><li class="overlay-sub"><a href="/want/">心愿单</a></li><li class="overlay-sub"><a href="/places/">足迹地图</a></li><li class="overlay-section">其他</li><li><a href="/stats/">统计</a></li><li><a href="/about/">关于</a></li><li><a href="/random/">随便看看</a></li><li><a href="/feed.xml">RSS</a></li></ul></div><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang.6bh-_9e_.js"></script><button class="back-to-top" id="back-to-top" title="返回顶部" aria-label="返回顶部"><svg class="back-to-top-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="2" opacity="0.15"></circle><circle class="ring-fill" id="ring-fill" cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="119.38" stroke-dashoffset="119.38" stroke-linecap="round" transform="rotate(-90 22 22)"></circle></svg><svg class="back-to-top-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button><script src="/js/theme-toggle.js" defer></script><script src="/js/cmdk.js" defer></script><script src="/js/lightbox.js" defer></script><script src="/js/code-copy.js" defer></script><script src="/js/image-blur.js" defer></script><script src="/js/ui-enhance.js" defer></script><script>
-    // Reading progress bar
-    document.addEventListener('DOMContentLoaded', () => {
-      const bar = document.getElementById('progress-bar');
-      const pct = document.getElementById('read-progress-text');
-      if (!bar) return;
-      window.addEventListener('scroll', () => {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = docHeight > 0 ? scrollTop / docHeight : 0;
-        bar.style.width = (progress * 100) + '%';
-        if (pct) {
-          const p = Math.round(progress * 100);
-          pct.textContent = p + '%';
-          pct.classList.toggle('visible', scrollTop > 300);
-        }
-      }, { passive: true });
-    });
+  </script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.ChnewJpg.js"></script><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+.astro-route-announcer{clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;position:absolute;top:0;left:0;overflow:hidden}
+</style><style>[data-astro-transition-scope="astro-v5paxn7m-1"] { view-transition-name: post-title-ca22de82; }@layer astro { ::view-transition-old(post-title-ca22de82) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-ca22de82) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-ca22de82) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-ca22de82) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-v5paxn7m-2"] { view-transition-name: post-title-a27cc72d; }@layer astro { ::view-transition-old(post-title-a27cc72d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-a27cc72d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-a27cc72d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-a27cc72d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-v5paxn7m-3"] { view-transition-name: post-title-f4706ffd; }@layer astro { ::view-transition-old(post-title-f4706ffd) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-f4706ffd) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-f4706ffd) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-f4706ffd) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-v5paxn7m-4"] { view-transition-name: post-title-0e809e46; }@layer astro { ::view-transition-old(post-title-0e809e46) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-0e809e46) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-0e809e46) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-0e809e46) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-4"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-4"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-v5paxn7m-5"] { view-transition-name: post-title-02c825d8; }@layer astro { ::view-transition-old(post-title-02c825d8) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-02c825d8) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-02c825d8) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-02c825d8) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-5"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-5"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-v5paxn7m-6"] { view-transition-name: post-title-c47a8b7d; }@layer astro { ::view-transition-old(post-title-c47a8b7d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-c47a8b7d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-c47a8b7d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-c47a8b7d) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-6"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-6"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-v5paxn7m-7"] { view-transition-name: post-title-0b60a313; }@layer astro { ::view-transition-old(post-title-0b60a313) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-0b60a313) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-0b60a313) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-0b60a313) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-7"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-7"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-7"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-7"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-v5paxn7m-8"] { view-transition-name: post-title-0073713f; }@layer astro { ::view-transition-old(post-title-0073713f) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(post-title-0073713f) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(post-title-0073713f) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(post-title-0073713f) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-8"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-8"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-8"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-8"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-v5paxn7m-8"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-v5paxn7m-8"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-v5paxn7m-8"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-v5paxn7m-8"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body><a href="#main-content" class="skip-link">跳到主要内容</a><div class="progress-bar" id="progress-bar" role="progressbar" aria-hidden="true"></div><span class="read-progress-text" id="read-progress-text"></span><header class="top"><a class="wordmark" href="/">闲话</a><nav class="top-nav" aria-label="站点导航"><a href="/archive/">归档</a><div class="nav-drop"><a href="/readlist/" class="nav-drop-trigger">清单</a><div class="nav-drop-menu"><div class="nav-drop-panel"><a href="/readlist/">阅读清单</a><a href="/light/">电影清单</a><a href="/want/">心愿单</a><a href="/places/">足迹地图</a></div></div></div><a href="/tags/">标签</a><a href="/categories/">分类</a><a href="/stats/">统计</a><a href="/random/">随便看看</a><a href="/about/">关于</a></nav><div class="top-actions"><button id="search-trigger" class="search-trigger" type="button" data-cmdk-trigger aria-label="站内搜索" title="站内搜索 (Ctrl+K 或 /)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span class="search-trigger-label">搜索</span><kbd class="search-trigger-kbd">⌘K</kbd></button><a href="/feed.xml" class="top-rss" title="RSS 订阅">RSS</a><button id="theme-toggle-nav" class="theme-toggle-nav" aria-label="切换深色/浅色主题"><span class="theme-icon-nav"></span></button><button class="nav-hamburger" id="nav-hamburger" aria-label="菜单" aria-expanded="false" aria-controls="nav-overlay" type="button"><span></span><span></span><span></span></button></div></header><main class="page-content" id="main-content" aria-label="内容"><div class="wrapper"><section class="intro"><p class="kicker">ASA'S JOURNAL · 2021 — 2026</p><h1 class="hero-title">闲话之间，<br>留住日常。</h1><p class="lede">一些生活的切片，一些折腾的笔记。把值得记住的事，慢慢写下来。</p><p class="links"><a href="/archive/">翻开归档 →</a><a href="/about/">关于这个小站</a></p></section><section class="bento" aria-label="小站橱窗"><div class="bento-grid"><a class="bento-card bento-places" href="/places/"><div class="bento-card-head"><span class="bento-kicker">足迹地图</span><span class="bento-arrow" aria-hidden="true">→</span></div><div class="bento-map-wrap" aria-hidden="true"><svg class="bento-map" viewBox="0 0 240 112" fill="none"><line x1="16" y1="34" x2="224" y2="34" class="bento-map-grid"></line><line x1="16" y1="64" x2="224" y2="64" class="bento-map-grid"></line><line x1="85" y1="12" x2="85" y2="96" class="bento-map-grid"></line><line x1="155" y1="12" x2="155" y2="96" class="bento-map-grid"></line><g><circle cx="79.3" cy="102" r="2.3" class="bento-dot"></circle></g><g><circle cx="152.7" cy="79.5" r="2.3" class="bento-dot"></circle></g><g><circle cx="144.7" cy="61.3" r="2.3" class="bento-dot"></circle></g><g><circle cx="81" cy="53.8" r="2.3" class="bento-dot"></circle></g><g><circle cx="186.7" cy="49" r="2.3" class="bento-dot"></circle></g><g><circle cx="154.5" cy="53.7" r="2.3" class="bento-dot"></circle></g><g><circle cx="166.6" cy="56.5" r="2.3" class="bento-dot"></circle></g><g><circle cx="146" cy="57.7" r="2.3" class="bento-dot"></circle></g><g><circle cx="139" cy="49.1" r="2.3" class="bento-dot"></circle></g><g><circle cx="141.2" cy="40.8" r="2.3" class="bento-dot"></circle></g><g><circle cx="173.8" cy="34.3" r="2.3" class="bento-dot"></circle></g><g><circle cx="205.7" cy="31.7" r="2.3" class="bento-dot"></circle></g><g><circle cx="169.5" cy="23.9" r="2.3" class="bento-dot"></circle></g><g><circle cx="175.4" cy="49.8" r="2.3" class="bento-dot"></circle></g><g><circle cx="159.7" cy="55" r="2.3" class="bento-dot"></circle></g><g><circle cx="158.7" cy="54.3" r="2.3" class="bento-dot"></circle></g><g><circle cx="142.2" cy="51.9" r="2.3" class="bento-dot"></circle></g><g><circle cx="180.9" cy="55.6" r="2.3" class="bento-dot"></circle></g><g><circle cx="53.6" cy="69.7" r="2.3" class="bento-dot"></circle></g><g><circle cx="45.8" cy="71.2" r="2.3" class="bento-dot"></circle></g><g><circle cx="41" cy="71.5" r="2.9" class="bento-dot is-recent"></circle></g><g><circle cx="41.7" cy="73.4" r="2.9" class="bento-dot is-recent"></circle></g><g><circle cx="36.5" cy="74.7" r="5" class="bento-dot-pulse"></circle><circle cx="36.5" cy="74.7" r="3.8" class="bento-dot is-latest"></circle></g></svg></div><div class="bento-foot"><strong class="bento-metric"><span data-count-up="23">23</span> 座城市</strong><span class="bento-sub">瑞丽 · 芒市 · 腾冲</span></div></a><div class="bento-card bento-media"><div class="bento-card-head"><span class="bento-kicker">在看 · 在读</span><span class="bento-badge">63 影 / 8 书</span></div><div class="bento-media-list"><a class="bento-media-item" href="/light/"><span class="bento-cover has-img"><img class="bento-cover-img" src="/covers/movies/odyssey.webp" alt="奥德赛 海报" loading="lazy" decoding="async"></span><span class="bento-media-body"><strong class="bento-media-title">奥德赛</strong><span class="bento-media-meta">克里斯托弗·诺兰 · 2026-08-23</span></span></a><a class="bento-media-item" href="/readlist/"><span class="bento-cover has-img"><img class="bento-cover-img" src="/covers/books/taibai-jinxing.webp" alt="太白金星有点烦 封面" loading="lazy" decoding="async"></span><span class="bento-media-body"><strong class="bento-media-title">太白金星有点烦</strong><span class="bento-media-meta">马伯庸 · 搁浅</span></span></a></div></div><div class="bento-card bento-status"><a class="bento-card-head bento-head-link" href="/stats/"><span class="bento-kicker">小站状态</span><span class="bento-arrow">统计 →</span></a><div class="bento-stats-pair"><div class="bento-stat"><strong class="bento-metric" data-count-up="40">40</strong><span class="bento-sub">篇文章</span></div><div class="bento-stat"><strong class="bento-metric" data-count-up="26.9" data-decimals="1" data-suffix="k">26.9k</strong><span class="bento-sub">累计字数</span></div></div><div class="bento-status-foot"><span class="bento-span">2021 — 2026</span><a class="bento-random-btn" href="/random/"><svg class="bento-random-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg><span>随便看看</span></a></div></div></div></section><section class="feed"><div class="feed-head"><h2>最近写下的</h2><span>40 POSTS</span></div><div class="feed-year">2026</div><a class="feed-row" href="/posts/2026-08-17-intel近5年消费级cpu整理/"><time datetime="2026-08-17">2026.08.17</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-1">intel近5年消费级cpu整理</h3><p>桌面格式 ：PL1(基础TDP) / MTP(最大睿频功耗) 笔记本格式 ：PL1(基础功耗) / MTP(最大睿频功耗) PL1 ：长时间持续…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2026-08-16-kindle越狱与koreader安装全记录/"><time datetime="2026-08-16">2026.08.16</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-2">Kindle越狱与KOReader安装全记录</h3><p>两台设备均使用 LanguageBreak 越狱（适用于固件 ≤ 5.16.2.1.1 的所有 Kindle），原理是利用 langpicker…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2026-04-04-写点什么1/"><time datetime="2026-04-04">2026.04.04</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-3">写点什么1</h3><p>距离上一次写点什么已经过了近半年的时间，时间是过的越来越快了。最近这半年以来AI的发展可以说是日新月异，几乎每段时间都会有一个新的概念出现。前段…</p></div><span class="cat">杂记</span></a><div class="feed-year">2025</div><a class="feed-row" href="/posts/2025-11-21-杂记11/"><time datetime="2025-11-21">2025.11.21</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-4">杂记11</h3><p>最近终于入手了人生中的第一台真正意义上的相机，尼康Z30小套。虽然这只能算是最入门级的半画幅微单，但应该也够用了。毕竟现在的摄影水平可以用没有来…</p></div><span class="cat">杂记</span></a><a class="feed-row" href="/posts/2025-06-16-fnosnastool搭建全自动观影追剧/"><time datetime="2025-06-16">2025.06.16</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-5">fnos+nastool搭建全自动观影追剧</h3><p>虽然早就在家里搭了NAS，但是一直都没有真正发挥出作用来。借着最近Alist被收购不再可靠的缘由研究了一下自动观影追剧的流程，顺便写个文档记录下…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2025-05-28-杂记10/"><time datetime="2025-05-28">2025.05.28</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-6">杂记10</h3><p>一大早就收到手机推送的暴雨预警，等了一天都没来，下午甚至还变成了晴天。 愿日常的琐碎，终将组成完整的你我。</p></div><span class="cat">杂记</span></a><a class="feed-row" href="/posts/2025-04-25-使用githubpicgo搭建免费图床/"><time datetime="2025-04-25">2025.04.25</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-7">使用GitHub+picgo搭建免费图床</h3><p>最近尝试把工作中写的文档进行整理，以备不时之需，结果发现没办法把图片上传到文章中并且正常显示，一番学习之后找到一个简单方便的方法，就是 GitH…</p></div><span class="cat">技术</span></a><a class="feed-row" href="/posts/2025-04-24-kms服务器搭建/"><time datetime="2025-04-24">2025.04.24</time><div><h3 data-astro-transition-scope="astro-v5paxn7m-8">kms服务器搭建</h3><p>vlmcsd 是一个开源的 KMS 激活服务器模拟器,主要用于在局域网环境下模拟微软官方的 Key Management Service，实现对…</p></div><span class="cat">技术</span></a></section><div class="more"><a href="/archive/">查看全部 40 篇</a></div><script type="module" src="/_astro/index.astro_astro_type_script_index_0_lang.Bdsd2_oT.js"></script></div></main><footer class="site-footer"><div class="footer-inner"><span class="footer-copy">&copy; 2026 Lcc</span><span class="footer-powered">把日常写成值得回看的片段 · Astro</span></div></footer><div class="nav-overlay" id="nav-overlay" aria-hidden="true"><ul class="nav-overlay-links"><li class="overlay-search-wrap"><button type="button" class="nav-overlay-search" data-cmdk-trigger><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>搜索文章…</span></button></li><li><a href="/">首页</a></li><li><a href="/archive/">归档</a></li><li><a href="/tags/">标签</a></li><li><a href="/categories/">分类</a></li><li class="overlay-section">清单</li><li class="overlay-sub"><a href="/light/">电影清单</a></li><li class="overlay-sub"><a href="/readlist/">阅读清单</a></li><li class="overlay-sub"><a href="/want/">心愿单</a></li><li class="overlay-sub"><a href="/places/">足迹地图</a></li><li class="overlay-section">其他</li><li><a href="/stats/">统计</a></li><li><a href="/about/">关于</a></li><li><a href="/random/">随便看看</a></li><li><a href="/feed.xml">RSS</a></li></ul></div><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang.NBGGvRhG.js"></script><button class="back-to-top" id="back-to-top" title="返回顶部" aria-label="返回顶部"><svg class="back-to-top-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="2" opacity="0.15"></circle><circle class="ring-fill" id="ring-fill" cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="119.38" stroke-dashoffset="119.38" stroke-linecap="round" transform="rotate(-90 22 22)"></circle></svg><svg class="back-to-top-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button><script src="/js/theme-toggle.js" defer></script><script src="/js/cmdk.js" defer></script><script src="/js/lightbox.js" defer></script><script src="/js/code-copy.js" defer></script><script src="/js/image-blur.js" defer></script><script src="/js/ui-enhance.js" defer></script><script>
+    // Reading progress bar & Service worker registration (view-transition safe)
+    if (!window.__xianhuaBaseInit) {
+      window.__xianhuaBaseInit = true;
 
-    // Service worker registration
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('/sw.js');
-      });
+      const initProgress = () => {
+        if (window.__xianhuaProgressScroll) {
+          window.removeEventListener('scroll', window.__xianhuaProgressScroll);
+          window.__xianhuaProgressScroll = null;
+        }
+        const bar = document.getElementById('progress-bar');
+        const pct = document.getElementById('read-progress-text');
+        if (!bar) return;
+
+        const update = () => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+          bar.style.width = (progress * 100) + '%';
+          if (pct) {
+            const p = Math.round(progress * 100);
+            pct.textContent = p + '%';
+            pct.classList.toggle('visible', scrollTop > 300);
+          }
+        };
+
+        update();
+        window.__xianhuaProgressScroll = update;
+        window.addEventListener('scroll', update, { passive: true });
+      };
+
+      document.addEventListener('astro:page-load', initProgress);
+
+      if ('serviceWorker' in navigator && !window.__xianhuaSwRegistered) {
+        window.__xianhuaSwRegistered = true;
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js');
+        });
+      }
     }
   </script></body></html>
