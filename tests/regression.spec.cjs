@@ -181,3 +181,108 @@ test('all generated local HTML links and resources resolve', async () => {
   expect(missing).toEqual([]);
   expect(files.length).toBeGreaterThan(50);
 });
+
+test('view transitions preserve dark theme, re-init widgets, and keep excerpts clean', async ({ page, request }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+
+  // 验证 /search.json 中所有文章摘要不含 Markdown 表格分隔符残渣
+  const posts = await (await request.get('/search.json')).json();
+  for (const p of posts) {
+    expect(p.excerpt, p.title).not.toMatch(/\|[\s:-]*-{2,}|:{1}-{2,}:|\s*:\s*:\s*:/);
+  }
+
+  // 客户端软切页：首页 → 文章页 → 归档页 → 首页
+  await page.goto('/');
+  await page.locator('#theme-toggle-nav').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+
+  await page.locator('.feed-row').filter({ hasText: 'Kindle' }).click();
+  await page.waitForURL('**/posts/**');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('.post-toc')).toBeVisible();
+  await expect(page.locator('.code-copy-btn').first()).toBeAttached();
+  await expect(page.locator('.cmdk-overlay')).toHaveCount(1);
+
+  await page.locator('#search-trigger').click();
+  await expect(page.locator('#cmdk-input')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await page.locator('.top-nav a[href="/archive/"]').click();
+  await page.waitForURL('**/archive/');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('.archive-groups')).toBeVisible();
+
+  await page.locator('.wordmark').click();
+  await page.waitForURL(url => url.pathname === '/');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('.hero-title')).toBeVisible();
+  await expect(page.locator('.cmdk-overlay')).toHaveCount(1);
+
+  expect(errors).toEqual([]);
+});
+
+test('home bento renders real data, stays within mobile viewport, and links cleanly', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await expect(page.locator('.bento-card')).toHaveCount(3);
+  await expect(page.locator('.bento-places')).toContainText('座城市');
+  await expect(page.locator('.bento-media-item')).toHaveCount(2);
+  await expect(page.locator('.bento-random-btn')).toBeVisible();
+
+  // 移动端 390px 无横向溢出
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.bento-card')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+
+  // 点击足迹地图卡片软切页进入 /places/
+  await page.locator('.bento-places').click();
+  await page.waitForURL('**/places/');
+  await expect(page.locator('#map-frame')).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
+test('tilt cards stay responsive and cmdk quick actions work', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+
+  // 首页首屏可见且命令面板空输入展示快捷操作区，可切换主题
+  await page.goto('/');
+  await expect(page.locator('.intro .hero-title')).toBeVisible();
+  const bentoCovers = page.locator('.bento-cover.has-img img');
+  await expect(bentoCovers).toHaveCount(2);
+  for (let i = 0; i < 2; i++) {
+    await bentoCovers.nth(i).scrollIntoViewIfNeeded();
+    await expect.poll(() => bentoCovers.nth(i).evaluate(el => el.complete && el.naturalWidth > 0)).toBeTruthy();
+  }
+  await page.locator('#search-trigger').click();
+  await expect(page.locator('.cmdk-action-item').first()).toBeVisible();
+  const wasDark = await page.locator('html').evaluate(el => el.classList.contains('dark'));
+  await page.locator('[data-action="toggle-theme"]').click();
+  await expect.poll(() => page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(!wasDark);
+
+  // 390px 手机端下电影清单与阅读清单 3D 视差卡片正常渲染真实封面且无横向溢出
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/light/');
+  await expect(page.locator('.tilt-card.poster-card.has-cover')).toHaveCount(8);
+  const movieImgs = page.locator('.tilt-card.poster-card.has-cover img');
+  for (let i = 0; i < 8; i++) {
+    await movieImgs.nth(i).scrollIntoViewIfNeeded();
+    await expect.poll(() => movieImgs.nth(i).evaluate(el => el.complete && el.naturalWidth > 0)).toBeTruthy();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+
+  await page.goto('/readlist/');
+  await expect(page.locator('.tilt-card.book-card.has-cover')).toHaveCount(8);
+  const bookImgs = page.locator('.tilt-card.book-card.has-cover img');
+  for (let i = 0; i < 8; i++) {
+    await bookImgs.nth(i).scrollIntoViewIfNeeded();
+    await expect.poll(() => bookImgs.nth(i).evaluate(el => el.complete && el.naturalWidth > 0)).toBeTruthy();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+
+  expect(errors).toEqual([]);
+});

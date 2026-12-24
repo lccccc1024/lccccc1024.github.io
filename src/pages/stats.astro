@@ -156,10 +156,12 @@ const longest = [...posts].sort((a, b) => wordCountOf(b.body) - wordCountOf(a.bo
 </PageLayout>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  const w = window as Window & { __xianhuaStatsBound?: boolean };
+  const initStatsHeatmap = () => {
     const detail = document.getElementById('heatmap-detail');
-    const grid = document.querySelector('.heatmap-grid');
-    if (!detail || !grid) return;
+    const grid = document.querySelector<HTMLElement>('.heatmap-grid');
+    if (!detail || !grid || grid.dataset.heatmapBound) return;
+    grid.dataset.heatmapBound = '1';
 
     const show = (cell: Element | null) => {
       if (!(cell instanceof HTMLElement) || !cell.dataset.date) return;
@@ -178,7 +180,11 @@ const longest = [...posts].sort((a, b) => wordCountOf(b.body) - wordCountOf(a.bo
       const target = e.target instanceof Element ? e.target.closest('.heatmap-cell[data-date]') : null;
       show(target);
     });
-  });
+  };
+  if (!w.__xianhuaStatsBound) {
+    w.__xianhuaStatsBound = true;
+    document.addEventListener('astro:page-load', initStatsHeatmap);
+  }
 </script>
 
 <style>

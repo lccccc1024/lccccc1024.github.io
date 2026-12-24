@@ -15,9 +15,18 @@ export async function getPublishedPosts(): Promise<PostEntry[]> {
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
-/** 清理 Markdown 标记，生成纯文本摘要 */
+/** 替换常见 Emoji 短代码 */
+function replaceEmojis(text: string): string {
+  let out = text;
+  for (const [code, emoji] of Object.entries(EMOJI_MAP)) {
+    out = out.replaceAll(code, emoji);
+  }
+  return out;
+}
+
+/** 清理 Markdown 标记（保留正文与表格文字，用于字数估算） */
 export function stripMarkdown(raw: string): string {
-  let text = raw
+  const text = raw
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]*)`/g, '$1')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
@@ -25,24 +34,70 @@ export function stripMarkdown(raw: string): string {
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/~~([^~]*)~~/g, '$1')
+    .replace(/^\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)*\s*$/gm, ' ')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/\|:?[-]+:?/g, ' ')
+    .replace(/(?:\s*:\s*){2,}/g, ' ')
     .replace(/[*_~|#>`-]/g, ' ');
 
-  for (const [code, emoji] of Object.entries(EMOJI_MAP)) {
-    text = text.replaceAll(code, emoji);
-  }
+  return replaceEmojis(text).replace(/\s+/g, ' ').trim();
+}
 
-  return text.replace(/\s+/g, ' ').trim();
+/** 清理 Markdown 标记以生成干净的正文摘要（剥离表格、代码块、标题行等） */
+export function stripMarkdownForExcerpt(raw: string): string {
+  const base = raw
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/~~([^~]*)~~/g, '$1');
+
+  const withoutTablesAndHeadings = base
+    .replace(/^\s*\|.*$/gm, ' ')
+    .replace(/^\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)*\s*$/gm, ' ')
+    .replace(/^\s*[-*_]{3,}\s*$/gm, ' ')
+    .replace(/^#{1,6}\s+.*$/gm, ' ')
+    .replace(/^>\s?/gm, '')
+    .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '')
+    .replace(/(?:\s*:\s*){2,}/g, ' ')
+    .replace(/[*_~|#>`]/g, ' ');
+
+  const cleaned = replaceEmojis(withoutTablesAndHeadings).replace(/\s+/g, ' ').trim();
+  if (cleaned) return cleaned;
+
+  // 回退：全文仅包含标题/表格时，保留非分隔线文本但彻底剥离表格与标记残渣
+  const fallback = base
+    .replace(/^\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)*\s*$/gm, ' ')
+    .replace(/^\s*[-*_]{3,}\s*$/gm, ' ')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '')
+    .replace(/\|:?[-]+:?/g, ' ')
+    .replace(/(?:\s*:\s*){2,}/g, ' ')
+    .replace(/[*_~|#>`]/g, ' ');
+
+  return replaceEmojis(fallback).replace(/\s+/g, ' ').trim();
 }
 
 /** 获取文章摘要，优先使用 frontmatter 的 description */
 export function excerptOf(post: PostEntry, maxLength = 72): string {
   if (post.data.description) return post.data.description;
-  const plain = stripMarkdown(post.body ?? '');
+  const plain = stripMarkdownForExcerpt(post.body ?? '');
   if (plain.length <= maxLength) return plain;
   return plain.slice(0, maxLength).trimEnd() + '…';
+}
+
+/** 生成安全且确定性的 CSS view-transition-name（custom-ident） */
+export function postTransitionName(id: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    hash ^= id.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `post-title-${(hash >>> 0).toString(16).padStart(8, '0')}`;
 }
 
 /** 估算真实可读字数（CJK 字符 + 英文/数字单词） */

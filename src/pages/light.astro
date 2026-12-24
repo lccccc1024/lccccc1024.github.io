@@ -3,6 +3,15 @@ import PageLayout from '../layouts/PageLayout.astro';
 import movies from '../data/movies';
 
 const reverseMovies = [...movies].reverse();
+const featuredMovies = movies.slice(0, 8);
+
+function movieTone(genre: string): string {
+  if (genre.includes('科幻') || genre.includes('悬疑')) return 'tone-slate';
+  if (genre.includes('战争') || genre.includes('历史')) return 'tone-ochre';
+  if (genre.includes('动画') || genre.includes('奇幻')) return 'tone-sage';
+  if (genre.includes('喜剧')) return 'tone-clay';
+  return 'tone-ink';
+}
 ---
 
 <PageLayout title="电影清单" description="个人电影观看记录清单">
@@ -13,6 +22,41 @@ const reverseMovies = [...movies].reverse();
 
   <div class="list-page-content">
     <p class="stats">共记录 <strong>{movies.length}</strong> 部电影（按添加顺序）</p>
+
+    <section class="media-section" aria-label="近期观影">
+      <div class="media-section-head">
+        <h2 class="section-title">近期观影</h2>
+        <span class="media-section-hint">悬停海报可轻倾反光</span>
+      </div>
+      <div class="media-showcase">
+        {featuredMovies.map((movie) => {
+          const primaryGenre = movie.genre.split('/')[0] || movie.genre;
+          const watchLabel = movie.date && movie.date !== 'NA' ? movie.date : `${movie.year}`;
+          return (
+            <article class={`tilt-card poster-card ${movieTone(movie.genre)}${movie.cover ? ' has-cover' : ''}`}>
+              {movie.cover && (
+                <>
+                  <img class="media-card-img" src={movie.cover} alt={`${movie.title} 海报`} loading="lazy" decoding="async" />
+                  <span class="media-card-scrim" aria-hidden="true"></span>
+                </>
+              )}
+              <span class="tilt-glare" aria-hidden="true"></span>
+              <div class="media-card-top">
+                <span class="media-card-genre">{primaryGenre}</span>
+                <span class="media-card-year">{movie.year}</span>
+              </div>
+              <div class="media-card-body">
+                <h3 class="media-card-title">{movie.title}</h3>
+                <p class="media-card-sub">{movie.director}</p>
+              </div>
+              <div class="media-card-foot">
+                <span>{watchLabel}</span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
 
     <div class="table-container">
       <table>
@@ -43,4 +87,13 @@ const reverseMovies = [...movies].reverse();
   </div>
   <a href="/" class="page-end">← 返回首页</a>
   <script is:inline src="/js/list-pages.js" defer></script>
+  <script>
+    import { cleanupTiltCards, initTiltCards } from '../scripts/tilt-cards';
+    const w = window as Window & { __xianhuaLightTiltBound?: boolean };
+    if (!w.__xianhuaLightTiltBound) {
+      w.__xianhuaLightTiltBound = true;
+      document.addEventListener('astro:before-swap', cleanupTiltCards);
+      document.addEventListener('astro:page-load', initTiltCards);
+    }
+  </script>
 </PageLayout>

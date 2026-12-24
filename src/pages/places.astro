@@ -59,11 +59,13 @@ const placesHash = encodeURIComponent(JSON.stringify(places))
   <a href="/" class="page-end">← 返回首页</a>
   <script is:inline src="/js/list-pages.js" defer></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    const w = window as Window & { __xianhuaPlacesBound?: boolean };
+    const initPlacesMap = () => {
       const frame = document.getElementById('map-frame');
       const wrap = document.getElementById('map-wrap');
       const rows = document.querySelectorAll<HTMLTableRowElement>('tr.place-row');
-      if (!(frame instanceof HTMLIFrameElement)) return;
+      if (!(frame instanceof HTMLIFrameElement) || frame.dataset.placesBound) return;
+      frame.dataset.placesBound = '1';
 
       rows.forEach((row) => {
         row.addEventListener('click', () => {
@@ -75,7 +77,11 @@ const placesHash = encodeURIComponent(JSON.stringify(places))
           wrap?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
       });
-    });
+    };
+    if (!w.__xianhuaPlacesBound) {
+      w.__xianhuaPlacesBound = true;
+      document.addEventListener('astro:page-load', initPlacesMap);
+    }
   </script>
 
   <style>

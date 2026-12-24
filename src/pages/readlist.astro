@@ -1,6 +1,19 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import books from '../data/books';
+
+function bookTone(genre: string): string {
+  if (genre.includes('经济') || genre.includes('理财')) return 'tone-ochre';
+  if (genre.includes('科普') || genre.includes('摄影')) return 'tone-slate';
+  if (genre.includes('小说') || genre.includes('文学')) return 'tone-clay';
+  return 'tone-sage';
+}
+
+function bookStatus(date: string | null | undefined): string {
+  if (date === '搁浅') return '搁浅';
+  if (date) return date;
+  return '在读';
+}
 ---
 
 <PageLayout title="阅读清单" description="个人阅读清单">
@@ -11,6 +24,47 @@ import books from '../data/books';
 
   <div class="list-page-content">
     <p class="stats">共记录 <strong>{books.length}</strong> 本书（按添加顺序排列）</p>
+
+    <section class="media-section" aria-label="书架缩影">
+      <div class="media-section-head">
+        <h2 class="section-title">书架缩影</h2>
+        <span class="media-section-hint">悬停书封可轻倾反光</span>
+      </div>
+      <div class="media-showcase">
+        {books.map((book) => {
+          const status = bookStatus(book.date);
+          const className = `tilt-card book-card ${bookTone(book.genre)}${book.cover ? ' has-cover' : ''}`;
+          const inner = (
+            <>
+              {book.cover && (
+                <>
+                  <img class="media-card-img" src={book.cover} alt={`${book.title} 封面`} loading="lazy" decoding="async" />
+                  <span class="media-card-scrim" aria-hidden="true"></span>
+                </>
+              )}
+              <span class="tilt-glare" aria-hidden="true"></span>
+              <div class="media-card-top">
+                <span class="media-card-genre">{book.genre}</span>
+                <span class="media-card-year">{book.year || '—'}</span>
+              </div>
+              <div class="media-card-body">
+                <h3 class="media-card-title">{book.title}</h3>
+                <p class="media-card-sub">{book.author}</p>
+              </div>
+              <div class="media-card-foot">
+                <span class={status === '搁浅' ? 'status-abandoned' : ''}>{status}</span>
+                {book.url && <span class="media-card-ext" aria-hidden="true">↗</span>}
+              </div>
+            </>
+          );
+          return book.url ? (
+            <a class={className} href={book.url} target="_blank" rel="noopener">{inner}</a>
+          ) : (
+            <article class={className}>{inner}</article>
+          );
+        })}
+      </div>
+    </section>
 
     <div class="table-container">
       <table>
@@ -48,5 +102,14 @@ import books from '../data/books';
     </div>
   </div>
   <a href="/" class="page-end">← 返回首页</a>
-<script is:inline src="/js/list-pages.js" defer></script>
+  <script is:inline src="/js/list-pages.js" defer></script>
+  <script>
+    import { cleanupTiltCards, initTiltCards } from '../scripts/tilt-cards';
+    const w = window as Window & { __xianhuaReadlistTiltBound?: boolean };
+    if (!w.__xianhuaReadlistTiltBound) {
+      w.__xianhuaReadlistTiltBound = true;
+      document.addEventListener('astro:before-swap', cleanupTiltCards);
+      document.addEventListener('astro:page-load', initTiltCards);
+    }
+  </script>
 </PageLayout>

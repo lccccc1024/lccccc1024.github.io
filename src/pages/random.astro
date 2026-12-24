@@ -12,8 +12,15 @@ const urls = posts.map(post => `/posts/${post.id}/`);
     <ul>{posts.map(post => <li><a href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}</ul>
   </section>
   <script>
-    const el = document.getElementById('random-post');
-    const urls: string[] = JSON.parse(el?.dataset.urls || '[]');
-    if (urls.length) window.location.replace(urls[Math.floor(Math.random() * urls.length)]);
+    const w = window as Window & { __xianhuaRandomBound?: boolean };
+    if (!w.__xianhuaRandomBound) {
+      w.__xianhuaRandomBound = true;
+      document.addEventListener('astro:page-load', () => {
+        const el = document.getElementById('random-post');
+        if (!el) return;
+        const urls: string[] = JSON.parse(el.dataset.urls || '[]');
+        if (urls.length) window.location.replace(urls[Math.floor(Math.random() * urls.length)]);
+      });
+    }
   </script>
 </PageLayout>

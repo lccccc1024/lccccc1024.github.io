@@ -3,16 +3,20 @@
  * 功能：表格排序
  */
 (function() {
+if (window.__xianhuaListPagesBound) return;
+window.__xianhuaListPagesBound = true;
 
 // 表格排序功能
 function initTableSort() {
     const tables = document.querySelectorAll('table');
 
     tables.forEach(table => {
+        if (table.dataset.sortBound) return;
         const headers = table.querySelectorAll('th');
         const tbody = table.querySelector('tbody');
 
         if (!tbody) return;
+        table.dataset.sortBound = '1';
 
         headers.forEach((th, index) => {
             // 键盘无障碍：表头可聚焦
@@ -137,6 +141,7 @@ function initTableFilter() {
 
 // 页面加载完成后初始化表格排序与筛选
 function initList() { initTableSort(); initTableFilter(); }
+document.addEventListener('astro:page-load', initList);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initList); else initList();
 
 })();

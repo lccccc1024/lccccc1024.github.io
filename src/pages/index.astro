@@ -1,11 +1,16 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import { excerptOf, getPublishedPosts } from '../utils/posts';
+import { excerptOf, getPublishedPosts, postTransitionName, wordCountOf } from '../utils/posts';
+import places from '../data/places';
+import movies from '../data/movies';
+import books from '../data/books';
 
 const sorted = await getPublishedPosts();
 
 const recent = sorted.slice(0, 8);
 const postCount = sorted.length;
+const totalWords = sorted.reduce((sum, p) => sum + wordCountOf(p.body), 0);
+const totalWordsK = (totalWords / 1000).toFixed(1);
 
 const years = sorted.map((p) => p.data.date.getFullYear());
 const firstYear = years.length ? Math.min(...years) : new Date().getFullYear();
@@ -18,6 +23,28 @@ for (const post of recent) {
   if (last && last.year === year) last.posts.push(post);
   else byYear.push({ year, posts: [post] });
 }
+
+// 足迹点阵投影（高德 GCJ-02 真实经纬度，境外离群点如新加坡落在南侧边缘示意）
+const mapPoints = places.map((place, index) => {
+  const clampedLng = Math.min(124, Math.max(95, place.lng));
+  const x = 16 + ((clampedLng - 95) / (124 - 95)) * 208;
+  const isOutlier = place.lat < 18;
+  const clampedLat = Math.min(43, Math.max(18, place.lat));
+  const y = isOutlier ? 102 : 14 + ((43 - clampedLat) / (43 - 18)) * 80;
+  return {
+    name: place.name,
+    x: Number(x.toFixed(1)),
+    y: Number(y.toFixed(1)),
+    isLatest: index === places.length - 1,
+    isRecent: index >= places.length - 3,
+    isOutlier,
+  };
+});
+const recentPlaceNames = places.slice(-3).reverse().map((p) => p.name).join(' · ');
+
+// 最新在看电影（movies 按时间倒序）与最新在读/搁浅书籍（books 按添加正序）
+const latestMovie = movies[0];
+const latestBook = books[books.length - 1];
 
 function fmtDate(d: Date) {
   return d.toISOString().slice(0, 10).replace(/-/g, '.');
@@ -35,6 +62,117 @@ function fmtDate(d: Date) {
     </p>
   </section>
 
+  <section class="bento" aria-label="小站橱窗">
+    <div class="bento-grid">
+      <a class="bento-card bento-places" href="/places/">
+        <div class="bento-card-head">
+          <span class="bento-kicker">足迹地图</span>
+          <span class="bento-arrow" aria-hidden="true">→</span>
+        </div>
+        <div class="bento-map-wrap" aria-hidden="true">
+          <svg class="bento-map" viewBox="0 0 240 112" fill="none">
+            <line x1="16" y1="34" x2="224" y2="34" class="bento-map-grid" />
+            <line x1="16" y1="64" x2="224" y2="64" class="bento-map-grid" />
+            <line x1="85" y1="12" x2="85" y2="96" class="bento-map-grid" />
+            <line x1="155" y1="12" x2="155" y2="96" class="bento-map-grid" />
+            {mapPoints.map((pt) => (
+              <g>
+                {pt.isLatest && (
+                  <circle cx={pt.x} cy={pt.y} r="5" class="bento-dot-pulse" />
+                )}
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={pt.isLatest ? 3.8 : pt.isRecent ? 2.9 : 2.3}
+                  class={pt.isLatest ? 'bento-dot is-latest' : pt.isRecent ? 'bento-dot is-recent' : 'bento-dot'}
+                />
+              </g>
+            ))}
+          </svg>
+        </div>
+        <div class="bento-foot">
+          <strong class="bento-metric"><span data-count-up={places.length}>{places.length}</span> 座城市</strong>
+          <span class="bento-sub">{recentPlaceNames}</span>
+        </div>
+      </a>
+
+      <div class="bento-card bento-media">
+        <div class="bento-card-head">
+          <span class="bento-kicker">在看 · 在读</span>
+          <span class="bento-badge">{movies.length} 影 / {books.length} 书</span>
+        </div>
+        <div class="bento-media-list">
+          {latestMovie && (
+            <a class="bento-media-item" href="/light/">
+              {latestMovie.cover ? (
+                <span class="bento-cover has-img">
+                  <img class="bento-cover-img" src={latestMovie.cover} alt={`${latestMovie.title} 海报`} loading="lazy" decoding="async" />
+                </span>
+              ) : (
+                <span class="bento-cover bento-cover--movie" aria-hidden="true">
+                  <span class="bento-cover-tag">影</span>
+                  <span class="bento-cover-year">{latestMovie.year}</span>
+                </span>
+              )}
+              <span class="bento-media-body">
+                <strong class="bento-media-title">{latestMovie.title}</strong>
+                <span class="bento-media-meta">{latestMovie.director} · {latestMovie.date || latestMovie.year}</span>
+              </span>
+            </a>
+          )}
+          {latestBook && (
+            <a class="bento-media-item" href="/readlist/">
+              {latestBook.cover ? (
+                <span class="bento-cover has-img">
+                  <img class="bento-cover-img" src={latestBook.cover} alt={`${latestBook.title} 封面`} loading="lazy" decoding="async" />
+                </span>
+              ) : (
+                <span class="bento-cover bento-cover--book" aria-hidden="true">
+                  <span class="bento-cover-tag">书</span>
+                  <span class="bento-cover-year">{latestBook.year}</span>
+                </span>
+              )}
+              <span class="bento-media-body">
+                <strong class="bento-media-title">{latestBook.title}</strong>
+                <span class="bento-media-meta">{latestBook.author} · {latestBook.date || latestBook.genre}</span>
+              </span>
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div class="bento-card bento-status">
+        <a class="bento-card-head bento-head-link" href="/stats/">
+          <span class="bento-kicker">小站状态</span>
+          <span class="bento-arrow">统计 →</span>
+        </a>
+        <div class="bento-stats-pair">
+          <div class="bento-stat">
+            <strong class="bento-metric" data-count-up={postCount}>{postCount}</strong>
+            <span class="bento-sub">篇文章</span>
+          </div>
+          <div class="bento-stat">
+            <strong class="bento-metric" data-count-up={totalWordsK} data-decimals="1" data-suffix="k">{totalWordsK}k</strong>
+            <span class="bento-sub">累计字数</span>
+          </div>
+        </div>
+        <div class="bento-status-foot">
+          <span class="bento-span">{firstYear} — {lastYear}</span>
+          <a class="bento-random-btn" href="/random/">
+            <svg class="bento-random-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            <span>随便看看</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="feed">
     <div class="feed-head">
       <h2>最近写下的</h2>
@@ -48,7 +186,7 @@ function fmtDate(d: Date) {
           <a class="feed-row" href={`/posts/${post.id}/`}>
             <time datetime={post.data.date.toISOString().slice(0, 10)}>{fmtDate(post.data.date)}</time>
             <div>
-              <h3>{post.data.title}</h3>
+              <h3 transition:name={postTransitionName(post.id)}>{post.data.title}</h3>
               <p>{excerptOf(post)}</p>
             </div>
             <span class="cat">{post.data.categories?.[0] ?? '闲话'}</span>
@@ -61,4 +199,36 @@ function fmtDate(d: Date) {
   <div class="more">
     <a href="/archive/">查看全部 {postCount} 篇</a>
   </div>
+
+  <script>
+    import { cleanupBento, initBento } from '../scripts/bento';
+
+    type HomePageWindow = Window & {
+      __xianhuaBentoPageBound?: boolean;
+      __xianhuaHeroPlayed?: boolean;
+    };
+    const hw = window as HomePageWindow;
+
+    const handleHomeLoad = () => {
+      const intro = document.querySelector<HTMLElement>('.intro');
+      if (intro) {
+        if (hw.__xianhuaHeroPlayed) {
+          intro.classList.add('is-settled');
+        } else {
+          hw.__xianhuaHeroPlayed = true;
+          window.setTimeout(() => intro.classList.add('is-settled'), 900);
+        }
+      }
+      initBento();
+    };
+
+    if (!hw.__xianhuaBentoPageBound) {
+      hw.__xianhuaBentoPageBound = true;
+      document.addEventListener('astro:before-swap', () => {
+        if (document.querySelector('.intro')) hw.__xianhuaHeroPlayed = true;
+        cleanupBento();
+      });
+      document.addEventListener('astro:page-load', handleHomeLoad);
+    }
+  </script>
 </PageLayout>

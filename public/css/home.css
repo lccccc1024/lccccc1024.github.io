@@ -22,12 +22,41 @@
   letter-spacing: 0.01em;
   color: var(--text-primary);
   text-wrap: balance;
-  /* 抵掉 global.css 旧版 .hero-title 的渐变文字与动画 */
+  /* 抵掉 global.css 旧版 .hero-title 的渐变文字 */
   background: none;
   background-clip: border-box;
   -webkit-background-clip: border-box;
   -webkit-text-fill-color: currentColor;
-  animation: none;
+}
+
+/* 首屏 Hero Blur-to-Sharp 入场动效（仅首次访问播放） */
+@keyframes hero-blur-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.intro:not(.is-settled) .kicker {
+  animation: hero-blur-in 520ms var(--ease-out) 0s both;
+}
+
+.intro:not(.is-settled) .hero-title {
+  animation: hero-blur-in 560ms var(--ease-out) 0.08s both;
+}
+
+.intro:not(.is-settled) .lede {
+  animation: hero-blur-in 520ms var(--ease-out) 0.16s both;
+}
+
+.intro:not(.is-settled) .links {
+  animation: hero-blur-in 520ms var(--ease-out) 0.24s both;
 }
 
 .lede {
@@ -55,6 +84,384 @@
 
 .links a:hover {
   border-bottom-color: var(--accent);
+}
+
+/* ===================== Bento 橱窗 ===================== */
+
+.bento {
+  padding: 0 0 56px;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+
+.bento-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.bento-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+}
+
+.bento-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bento-head-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bento-kicker {
+  font: 12.5px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--text-tertiary);
+}
+
+.bento-badge,
+.bento-arrow {
+  font: 12.5px/1 var(--font-mono);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+
+.bento-places:hover .bento-arrow,
+.bento-head-link:hover .bento-arrow {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+.bento-metric {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-sub {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 卡片 1：微型足迹地图 */
+.bento-map-wrap {
+  padding: 6px 8px;
+  background: var(--bg-body);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.bento-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bento-map-grid {
+  stroke: var(--border);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 4;
+}
+
+.bento-dot {
+  fill: var(--text-tertiary);
+  opacity: 0.55;
+}
+
+.bento-dot.is-recent {
+  fill: var(--accent);
+  opacity: 0.82;
+}
+
+.bento-dot.is-latest {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+.bento-dot-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bento-pulse 2.8s var(--ease-out) infinite;
+}
+
+@keyframes bento-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  75%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.bento-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* 卡片 2：最近在看 / 在读 */
+.bento-media-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.bento-media-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.bento-media-item:hover {
+  background: var(--bg-hover);
+}
+
+.bento-cover {
+  flex-shrink: 0;
+  width: 36px;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 2px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.bento-cover--movie {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
+}
+
+.bento-cover--book {
+  background: var(--bg-code);
+  color: var(--text-secondary);
+  border-left: 3px solid var(--text-tertiary);
+}
+
+.bento-cover.has-img {
+  padding: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--bg-code);
+}
+
+.bento-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  border-radius: inherit;
+}
+
+.bento-media-item:hover .bento-cover {
+  transform: translateY(-2px);
+}
+
+.bento-cover-tag {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.bento-cover-year {
+  font-size: 9.5px;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.bento-media-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bento-media-title {
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bento-media-item:hover .bento-media-title {
+  color: var(--accent);
+}
+
+.bento-media-meta {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 卡片 3：小站状态与随便看看 */
+.bento-stats-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 6px 0;
+}
+
+.bento-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bento-status-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+}
+
+.bento-span {
+  font: 12.5px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.bento-random-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+
+.bento-random-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bento-random-btn:active {
+  transform: scale(0.95);
+}
+
+.bento-random-icon {
+  flex-shrink: 0;
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.bento-random-btn:hover .bento-random-icon {
+  transform: rotate(24deg);
+}
+
+.bento-random-btn.is-spinning .bento-random-icon {
+  transform: rotate(180deg);
+}
+
+/* 桌面端鼠标跟随边框微光（Spotlight Border） */
+@media (hover: hover) and (pointer: fine) {
+  .bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      240px circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in srgb, var(--accent) 58%, transparent),
+      transparent 65%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+
+  .bento-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      260px circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+
+  .bento-grid:hover .bento-card::before {
+    opacity: 1;
+  }
+
+  .bento-card:hover::after {
+    opacity: 1;
+  }
 }
 
 /* ===================== 列表 ===================== */
@@ -111,6 +518,7 @@
   border-bottom: 1px solid var(--border);
   color: inherit;
   text-decoration: none;
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 }
 
 .feed-row time {
@@ -118,6 +526,7 @@
   font: 14px var(--font-mono);
   letter-spacing: 0.06em;
   color: var(--text-tertiary);
+  transition: color var(--dur-2) var(--ease-out);
 }
 
 .feed-row h3 {
@@ -127,7 +536,7 @@
   line-height: 1.5;
   letter-spacing: 0.012em;
   color: var(--text-primary);
-  transition: color var(--dur-2) var(--ease);
+  transition: color var(--dur-2) var(--ease-out);
 }
 
 .feed-row p {
@@ -147,6 +556,7 @@
   color: var(--text-tertiary);
   text-align: right;
   white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-out);
 }
 
 .feed-row:hover h3,
@@ -159,6 +569,22 @@
   max-height: 120px;
   margin-top: 12px;
   opacity: 1;
+}
+
+/* 桌面端鼠标聚光灯聚焦 */
+@media (hover: hover) and (pointer: fine) {
+  .feed:has(.feed-row:hover) .feed-row:not(:hover) {
+    opacity: 0.4;
+  }
+
+  .feed-row:hover {
+    transform: translateX(4px);
+  }
+
+  .feed-row:hover time,
+  .feed-row:hover .cat {
+    color: var(--accent);
+  }
 }
 
 /* ===================== 更多 ===================== */
@@ -184,9 +610,36 @@
 
 /* ===================== 响应式 ===================== */
 
+@media (max-width: 960px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento-status {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 720px) {
   .intro {
-    padding: 24px 0 44px;
+    padding: 24px 0 36px;
+  }
+
+  .bento {
+    padding: 0 0 36px;
+  }
+
+  .bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .bento-status {
+    grid-column: auto;
+  }
+
+  .bento-card {
+    padding: 18px;
   }
 
   .hero-title {
@@ -237,7 +690,39 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .feed-row p {
+  .intro .kicker,
+  .intro .hero-title,
+  .intro .lede,
+  .intro .links {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .feed-row,
+  .feed-row p,
+  .bento-card,
+  .bento-cover,
+  .bento-random-btn,
+  .bento-random-icon {
     transition: none;
+  }
+
+  .feed-row:hover,
+  .bento-media-item:hover .bento-cover,
+  .bento-random-btn:hover .bento-random-icon,
+  .bento-random-btn.is-spinning .bento-random-icon {
+    transform: none;
+  }
+
+  .bento-dot-pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+
+  .bento-card::before,
+  .bento-card::after {
+    display: none;
   }
 }

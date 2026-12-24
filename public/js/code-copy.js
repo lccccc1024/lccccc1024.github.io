@@ -3,6 +3,9 @@
  * 为文章中的代码块添加复制按钮
  */
 (function() {
+    if (window.__xianhuaCodeCopyBound) return;
+    window.__xianhuaCodeCopyBound = true;
+
     function init_copy() {
         let codeBlocks = document.querySelectorAll('pre.astro-code');
 
@@ -39,6 +42,7 @@
         });
     }
 
+    document.addEventListener('astro:page-load', init_copy);
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init_copy);
     } else {

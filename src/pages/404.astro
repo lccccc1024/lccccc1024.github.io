@@ -26,6 +26,14 @@ import PageLayout from '../layouts/PageLayout.astro';
 
   <script>
     import { initSearch } from '../scripts/search';
-    initSearch('search-input-404', 'search-results-404');
+    const w = window as Window & { __xianhua404Bound?: boolean };
+    if (!w.__xianhua404Bound) {
+      w.__xianhua404Bound = true;
+      document.addEventListener('astro:page-load', () => {
+        if (document.getElementById('search-input-404')) {
+          initSearch('search-input-404', 'search-results-404');
+        }
+      });
+    }
   </script>
 </PageLayout>

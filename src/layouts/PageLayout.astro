@@ -96,13 +96,38 @@ const { title, description, math, pageStyles = [] } = Astro.props;
   </div>
 
   <script>
-    // 当前页高亮
-    document.querySelectorAll<HTMLAnchorElement>('.top-nav a, .nav-overlay-links a').forEach((link) => {
-      if (link.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
-    });
+    type PageLayoutWindow = Window & {
+      __xianhuaPageLayoutBound?: boolean;
+      __xianhuaPageKeydown?: (e: KeyboardEvent) => void;
+      __xianhuaPageClick?: (e: MouseEvent) => void;
+      __xianhuaBackToTopScroll?: () => void;
+    };
 
-    // 移动端抽屉
-    document.addEventListener('DOMContentLoaded', () => {
+    const win = window as PageLayoutWindow;
+
+    function initPageLayout() {
+      // 清理上一次切页留下的全局监听器
+      if (win.__xianhuaPageKeydown) {
+        document.removeEventListener('keydown', win.__xianhuaPageKeydown);
+        win.__xianhuaPageKeydown = undefined;
+      }
+      if (win.__xianhuaPageClick) {
+        document.removeEventListener('click', win.__xianhuaPageClick);
+        win.__xianhuaPageClick = undefined;
+      }
+      if (win.__xianhuaBackToTopScroll) {
+        window.removeEventListener('scroll', win.__xianhuaBackToTopScroll);
+        win.__xianhuaBackToTopScroll = undefined;
+      }
+      document.body.style.overflow = '';
+
+      // 当前页高亮
+      document.querySelectorAll<HTMLAnchorElement>('.top-nav a, .nav-overlay-links a').forEach((link) => {
+        if (link.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+
+      // 移动端抽屉
       const hamburger = document.getElementById('nav-hamburger');
       const overlay = document.getElementById('nav-overlay');
       const setMenuOpen = (open: boolean) => {
@@ -115,21 +140,24 @@ const { title, description, math, pageStyles = [] } = Astro.props;
       };
 
       if (hamburger && overlay) {
+        setMenuOpen(false);
         hamburger.addEventListener('click', () => {
           setMenuOpen(!overlay.classList.contains('active'));
         });
         overlay.querySelectorAll('a, [data-cmdk-trigger]').forEach((el) => {
           el.addEventListener('click', () => setMenuOpen(false));
         });
-        document.addEventListener('keydown', (e) => {
+        win.__xianhuaPageKeydown = (e: KeyboardEvent) => {
           if (e.key === 'Escape' && overlay.classList.contains('active')) setMenuOpen(false);
-        });
+        };
+        document.addEventListener('keydown', win.__xianhuaPageKeydown);
       }
 
       // 触屏设备上的“清单”下拉兼容：首次点击展开，再次点击跳转
       const drop = document.querySelector('.nav-drop');
       const dropTrigger = document.querySelector<HTMLAnchorElement>('.nav-drop-trigger');
       if (drop && dropTrigger) {
+        drop.classList.remove('open');
         dropTrigger.addEventListener('click', (e) => {
           const isTouchLike = window.matchMedia('(hover: none), (pointer: coarse)').matches;
           if (isTouchLike && !drop.classList.contains('open')) {
@@ -137,35 +165,39 @@ const { title, description, math, pageStyles = [] } = Astro.props;
             drop.classList.add('open');
           }
         });
-        document.addEventListener('click', (e) => {
+        win.__xianhuaPageClick = (e: MouseEvent) => {
           if (drop.classList.contains('open') && e.target instanceof Node && !drop.contains(e.target)) {
             drop.classList.remove('open');
           }
-        });
+        };
+        document.addEventListener('click', win.__xianhuaPageClick);
       }
-    });
 
-    // 返回顶部
-    document.addEventListener('DOMContentLoaded', () => {
+      // 返回顶部
       const btn = document.getElementById('back-to-top');
       const ring = document.getElementById('ring-fill');
-      if (!btn) return;
-      const circumference = 119.38;
-      window.addEventListener(
-        'scroll',
-        () => {
+      if (btn) {
+        const circumference = 119.38;
+        const updateBtn = () => {
           const scrollTop = window.scrollY;
           const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-          const progress = docHeight > 0 ? scrollTop / docHeight : 0;
+          const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
           btn.classList.toggle('visible', scrollTop > 300);
           if (ring) ring.style.strokeDashoffset = String(circumference * (1 - progress));
-        },
-        { passive: true }
-      );
-      btn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
+        };
+        updateBtn();
+        win.__xianhuaBackToTopScroll = updateBtn;
+        window.addEventListener('scroll', win.__xianhuaBackToTopScroll, { passive: true });
+        btn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    }
+
+    if (!win.__xianhuaPageLayoutBound) {
+      win.__xianhuaPageLayoutBound = true;
+      document.addEventListener('astro:page-load', initPageLayout);
+    }
   </script>
 
   <button class="back-to-top" id="back-to-top" title="返回顶部" aria-label="返回顶部">

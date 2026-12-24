@@ -1,6 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import { excerptOf, getPublishedPosts } from '../utils/posts';
+import { excerptOf, getPublishedPosts, postTransitionName } from '../utils/posts';
 
 const posts = await getPublishedPosts();
 
@@ -19,7 +19,7 @@ const years = Object.keys(yearMap).sort((a, b) => Number(b) - Number(a));
     <p class="page-sub">共 {posts.length} 篇，从 {years[years.length - 1]} 年写到现在。</p>
   </div>
 
-  <div>
+  <div class="archive-groups">
     {years.map(year => (
       <div>
         <h3 class="archive-year">{year} 年（{yearMap[year].length} 篇）</h3>
@@ -27,7 +27,7 @@ const years = Object.keys(yearMap).sort((a, b) => Number(b) - Number(a));
           {yearMap[year].map(post => (
             <li class="archive-item">
               <span class="archive-date">{post.data.date.toISOString().slice(5, 10).replace('-', '.')}</span>
-              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+              <a href={`/posts/${post.id}/`} transition:name={postTransitionName(post.id)}>{post.data.title}</a>
               {post.data.categories?.length > 0 && (
                 <span class="archive-category">{post.data.categories[0]}</span>
               )}

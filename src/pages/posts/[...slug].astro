@@ -5,6 +5,7 @@ import pickSignature from '../../data/signature.ts';
 import {
   excerptOf,
   getPublishedPosts,
+  postTransitionName,
   readingMinutesOf,
   seriesBase,
   wordCountOf,
@@ -67,7 +68,7 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
   <div class="post-layout">
   <article class="post-card post-body">
     <header class="post-header">
-      <h1 class="post-title">{post.data.title}</h1>
+      <h1 class="post-title" transition:name={postTransitionName(post.id)}>{post.data.title}</h1>
       <div class="post-meta">
         <time datetime={postDateIso}>{fmt(post.data.date)}</time>
         <span class="meta-separator">·</span>
@@ -181,37 +182,6 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
       <section class="comments-section">
         <h2 class="section-title">评论</h2>
         <div class="giscus" id="giscus"></div>
-        <script is:inline>
-          (() => {
-            var THEMES = {
-              light: 'https://blog.950922.xyz/giscus-theme-light.css',
-              dark: 'https://blog.950922.xyz/giscus-theme-dark.css',
-            };
-            var isDark = document.documentElement.classList.contains('dark');
-            var attrs = {
-              'data-repo': 'lccccc1024/lccccc1024.github.io',
-              'data-repo-id': 'R_kgDOIBXa0g',
-              'data-category': 'Announcements',
-              'data-category-id': 'DIC_kwDOIBXa0s4C6Wys',
-              'data-mapping': 'pathname',
-              'data-strict': '0',
-              'data-reactions-enabled': '1',
-              'data-emit-metadata': '0',
-              'data-input-position': 'top',
-              'data-theme': isDark ? THEMES.dark : THEMES.light,
-              'data-lang': 'zh-CN',
-              'data-loading': 'lazy',
-            };
-            var s = document.createElement('script');
-            s.src = 'https://giscus.app/client.js';
-            s.async = true;
-            s.crossOrigin = 'anonymous';
-            Object.keys(attrs).forEach(function (k) {
-              s.setAttribute(k, attrs[k]);
-            });
-            document.getElementById('giscus').appendChild(s);
-          })();
-        </script>
       </section>
     </div>
   )}
@@ -219,7 +189,11 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
 
   <script is:inline src="/js/toc.js" defer></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    type PostWindow = Window & { __xianhuaPostBound?: boolean };
+    const postWin = window as PostWindow;
+
+    function initPostPage() {
+      // 动态计算文章发布年限
       const notice = document.getElementById('post-age-notice');
       const ageText = document.getElementById('post-age-text');
       const dateStr = notice?.dataset.postDate;
@@ -236,21 +210,61 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
         }
       }
 
+      // 复制文章链接
       const btn = document.getElementById('copy-link-btn');
-      if (!btn) return;
-      btn.addEventListener('click', function() {
-        navigator.clipboard.writeText(window.location.href).then(function() {
-          btn.textContent = '已复制';
-          btn.classList.add('copied');
-          setTimeout(function() {
-            btn.textContent = '复制链接';
-            btn.classList.remove('copied');
-          }, 2000);
-        }).catch(function() {
-          btn.textContent = '复制失败';
-          setTimeout(function() { btn.textContent = '复制链接'; }, 2000);
+      if (btn && !btn.dataset.copyBound) {
+        btn.dataset.copyBound = '1';
+        btn.addEventListener('click', function() {
+          navigator.clipboard.writeText(window.location.href).then(function() {
+            btn.textContent = '已复制';
+            btn.classList.add('copied');
+            setTimeout(function() {
+              btn.textContent = '复制链接';
+              btn.classList.remove('copied');
+            }, 2000);
+          }).catch(function() {
+            btn.textContent = '复制失败';
+            setTimeout(function() { btn.textContent = '复制链接'; }, 2000);
+          });
         });
-      });
-    });
+      }
+
+      // Giscus 评论挂载（兼容 ClientRouter 切页）
+      const giscusEl = document.getElementById('giscus');
+      if (giscusEl && !giscusEl.querySelector('script, iframe')) {
+        const THEMES = {
+          light: 'https://blog.950922.xyz/giscus-theme-light.css',
+          dark: 'https://blog.950922.xyz/giscus-theme-dark.css',
+        };
+        const isDark = document.documentElement.classList.contains('dark');
+        const attrs: Record<string, string> = {
+          'data-repo': 'lccccc1024/lccccc1024.github.io',
+          'data-repo-id': 'R_kgDOIBXa0g',
+          'data-category': 'Announcements',
+          'data-category-id': 'DIC_kwDOIBXa0s4C6Wys',
+          'data-mapping': 'pathname',
+          'data-strict': '0',
+          'data-reactions-enabled': '1',
+          'data-emit-metadata': '0',
+          'data-input-position': 'top',
+          'data-theme': isDark ? THEMES.dark : THEMES.light,
+          'data-lang': 'zh-CN',
+          'data-loading': 'lazy',
+        };
+        const s = document.createElement('script');
+        s.src = 'https://giscus.app/client.js';
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        Object.keys(attrs).forEach((k) => {
+          s.setAttribute(k, attrs[k]);
+        });
+        giscusEl.appendChild(s);
+      }
+    }
+
+    if (!postWin.__xianhuaPostBound) {
+      postWin.__xianhuaPostBound = true;
+      document.addEventListener('astro:page-load', initPostPage);
+    }
   </script>
 </PageLayout>

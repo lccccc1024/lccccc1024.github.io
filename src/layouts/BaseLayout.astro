@@ -1,5 +1,5 @@
 ---
-
+import { ClientRouter } from 'astro:transitions';
 
 export interface Props {
   title?: string;
@@ -48,14 +48,22 @@ const ogDescription = description || '分享日常杂记、技术笔记的极简
   {pageStyles.map((href) => <link rel="stylesheet" href={href} />)}
 
   <script is:inline>
-    // Prevent FOUC: set dark class before paint
+    // Prevent FOUC: set dark class before paint and preserve across view transitions
     (() => {
-      const t = localStorage.getItem('theme');
-      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (t === 'dark' || (!t && p)) {
-        document.documentElement.classList.add('dark');
-        const m = document.getElementById('meta-theme-color');
-        if (m) m.setAttribute('content', '#141413');
+      const applyTheme = (doc) => {
+        const t = localStorage.getItem('theme');
+        const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = t === 'dark' || (!t && p);
+        doc.documentElement.classList.toggle('dark', isDark);
+        const m = doc.getElementById('meta-theme-color');
+        if (m) m.setAttribute('content', isDark ? '#141413' : '#faf9f6');
+      };
+      applyTheme(document);
+      if (!window.__xianhuaThemeSwapBound) {
+        window.__xianhuaThemeSwapBound = true;
+        document.addEventListener('astro:before-swap', (e) => {
+          applyTheme(e.newDocument);
+        });
       }
     })();
   </script>
@@ -63,6 +71,7 @@ const ogDescription = description || '分享日常杂记、技术笔记的极简
   {math && (
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
   )}
+  <ClientRouter />
 </head>
 <body>
   <a href="#main-content" class="skip-link">跳到主要内容</a>
@@ -78,29 +87,44 @@ const ogDescription = description || '分享日常杂记、技术笔记的极简
   <script is:inline src="/js/image-blur.js" defer></script>
   <script is:inline src="/js/ui-enhance.js" defer></script>
   <script is:inline>
-    // Reading progress bar
-    document.addEventListener('DOMContentLoaded', () => {
-      const bar = document.getElementById('progress-bar');
-      const pct = document.getElementById('read-progress-text');
-      if (!bar) return;
-      window.addEventListener('scroll', () => {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = docHeight > 0 ? scrollTop / docHeight : 0;
-        bar.style.width = (progress * 100) + '%';
-        if (pct) {
-          const p = Math.round(progress * 100);
-          pct.textContent = p + '%';
-          pct.classList.toggle('visible', scrollTop > 300);
-        }
-      }, { passive: true });
-    });
+    // Reading progress bar & Service worker registration (view-transition safe)
+    if (!window.__xianhuaBaseInit) {
+      window.__xianhuaBaseInit = true;
 
-    // Service worker registration
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('/sw.js');
-      });
+      const initProgress = () => {
+        if (window.__xianhuaProgressScroll) {
+          window.removeEventListener('scroll', window.__xianhuaProgressScroll);
+          window.__xianhuaProgressScroll = null;
+        }
+        const bar = document.getElementById('progress-bar');
+        const pct = document.getElementById('read-progress-text');
+        if (!bar) return;
+
+        const update = () => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+          bar.style.width = (progress * 100) + '%';
+          if (pct) {
+            const p = Math.round(progress * 100);
+            pct.textContent = p + '%';
+            pct.classList.toggle('visible', scrollTop > 300);
+          }
+        };
+
+        update();
+        window.__xianhuaProgressScroll = update;
+        window.addEventListener('scroll', update, { passive: true });
+      };
+
+      document.addEventListener('astro:page-load', initProgress);
+
+      if ('serviceWorker' in navigator && !window.__xianhuaSwRegistered) {
+        window.__xianhuaSwRegistered = true;
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js');
+        });
+      }
     }
   </script>
 </body>

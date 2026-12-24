@@ -1,59 +1,76 @@
-const data = [
+export interface Movie {
+  title: string;
+  genre: string;
+  director: string;
+  year: number;
+  date?: string;
+  cover?: string;
+}
+
+const data: Movie[] = [
   {
     "title": "奥德赛",
     "genre": "动作/冒险/奇幻",
     "director": "克里斯托弗·诺兰",
     "year": 2026,
-    "date": "2026-08-23"
+    "date": "2026-08-23",
+    "cover": "/covers/movies/odyssey.webp"
   },
   {
     "title": "欢迎来龙餐馆",
     "genre": "剧情/战争",
     "director": "文牧野",
     "year": 2026,
-    "date": "2026-08-15"
+    "date": "2026-08-15",
+    "cover": "/covers/movies/welcome-to-dragon-restaurant.webp"
   },
   {
     "title": "三国第一部：争洛阳",
     "genre": "动画/历史",
     "director": "谢君伟",
     "year": 2026,
-    "date": "2026-07-12"
+    "date": "2026-07-12",
+    "cover": "/covers/movies/three-kingdoms-luoyang.webp"
   },
   {
     "title": "给阿嬷的情书",
     "genre": "剧情/家庭",
     "director": "蓝鸿春",
     "year": 2026,
-    "date": "NA"
+    "date": "NA",
+    "cover": "/covers/movies/letter-to-grandma.webp"
   },
   {
     "title": "挽救计划",
     "genre": "剧情/科幻/惊悚",
     "director": "菲尔·罗德/克里斯托弗·米勒",
     "year": 2026,
-    "date": "2026-04-06"
+    "date": "2026-04-06",
+    "cover": "/covers/movies/project-hail-mary.webp"
   },
   {
     "title": "飞驰人生3",
     "genre": "剧情/喜剧/运动",
     "director": "韩寒",
     "year": 2026,
-    "date": "2026-02-18"
+    "date": "2026-02-18",
+    "cover": "/covers/movies/pegasus-3.webp"
   },
   {
     "title": "戏台",
     "genre": "剧情/喜剧",
     "director": "陈佩斯",
     "year": 2025,
-    "date": "2025-09-14"
+    "date": "2025-09-14",
+    "cover": "/covers/movies/the-stage.webp"
   },
   {
     "title": "捕风追影",
     "genre": "剧情/动作/犯罪",
     "director": "杨子",
     "year": 2025,
-    "date": "2025-08-17"
+    "date": "2025-08-17",
+    "cover": "/covers/movies/the-shadows-edge.webp"
   },
   {
     "title": "南京照相馆",

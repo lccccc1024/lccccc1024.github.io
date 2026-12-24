@@ -1,5 +1,7 @@
 (function() {
   'use strict';
+  if (window.__xianhuaImageBlurBound) return;
+  window.__xianhuaImageBlurBound = true;
 
   function init() {
     let images = document.querySelectorAll('.post-content img:not([data-no-blur]):not([data-blur-done])');
@@ -33,6 +35,7 @@
     });
   }
 
+  document.addEventListener('astro:page-load', init);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
