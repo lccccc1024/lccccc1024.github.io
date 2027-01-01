@@ -64,8 +64,7 @@ const longest = [...posts].sort((a, b) => wordCountOf(b.body) - wordCountOf(a.bo
     <p class="page-sub">这些年写下的字数、节奏与分布。</p>
   </div>
 
-  <div>
-
+  <div class="stats-page">
     <!-- Overview cards -->
     <div class="stats-grid">
       <div class="stat-card"><span class="stat-value">{totalPosts}</span><span class="stat-label">文章</span></div>
@@ -75,87 +74,114 @@ const longest = [...posts].sort((a, b) => wordCountOf(b.body) - wordCountOf(a.bo
     </div>
 
     <!-- Heatmap -->
-    <h3 style="margin-top: var(--space-xl);">写作热力图</h3>
-    <div class="heatmap" id="heatmap-wrap">
-      <div class="heatmap-labels">
-        {['日', '一', '二', '三', '四', '五', '六'].map(d => <span class="heatmap-day-label">{d}</span>)}
+    <section class="stats-panel" aria-label="写作热力图">
+      <div class="stats-panel-head">
+        <h2>写作热力图</h2>
+        <span class="stats-panel-kicker">HEATMAP</span>
       </div>
-      <div class="heatmap-grid">
-        {Array.from({ length: paddingDays }, () => <div class="heatmap-cell" style="visibility:hidden"></div>)}
-        {Object.entries(heatmap).map(([date, count]) => {
-          const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : 3;
+      <div class="heatmap" id="heatmap-wrap">
+        <div class="heatmap-labels">
+          {['日', '一', '二', '三', '四', '五', '六'].map(d => <span class="heatmap-day-label">{d}</span>)}
+        </div>
+        <div class="heatmap-grid">
+          {Array.from({ length: paddingDays }, () => <div class="heatmap-cell" style="visibility:hidden"></div>)}
+          {Object.entries(heatmap).map(([date, count]) => {
+            const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : 3;
+            return (
+              <div
+                class={'heatmap-cell level-' + level}
+                title={date + ': ' + count + ' 篇'}
+                data-date={date}
+                data-count={count}
+                tabindex="0"
+                role="button"
+                aria-label={date + '：' + count + ' 篇'}
+              ></div>
+            );
+          })}
+        </div>
+      </div>
+      <div class="heatmap-meta">
+        <span class="heatmap-detail" id="heatmap-detail">点击或悬停方块查看当日记录</span>
+        <div class="heatmap-legend" aria-hidden="true">
+          <span>少</span>
+          <span class="heatmap-legend-cell level-0"></span>
+          <span class="heatmap-legend-cell level-1"></span>
+          <span class="heatmap-legend-cell level-2"></span>
+          <span class="heatmap-legend-cell level-3"></span>
+          <span>多</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Yearly stats -->
+    <section class="stats-panel" aria-label="按年统计">
+      <div class="stats-panel-head">
+        <h2>按年统计</h2>
+        <span class="stats-panel-kicker">YEARLY</span>
+      </div>
+      <div class="bar-chart">
+        {Object.entries(byYear).sort((a, b) => Number(b[0]) - Number(a[0])).map(([year, data]) => {
+          const maxCount = Math.max(...Object.values(byYear).map(d => d.count), 1);
+          const pct = (data.count / maxCount) * 100;
           return (
-            <div
-              class={'heatmap-cell level-' + level}
-              title={date + ': ' + count + ' 篇'}
-              data-date={date}
-              data-count={count}
-              tabindex="0"
-              role="button"
-              aria-label={date + '：' + count + ' 篇'}
-            ></div>
+            <div class="bar-row">
+              <span class="bar-label">{year}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style={'width: ' + pct + '%'}></div>
+              </div>
+              <span class="bar-value">{data.count} 篇 · {(data.words / 1000).toFixed(1)}k 字</span>
+            </div>
           );
         })}
       </div>
-    </div>
-    <div class="heatmap-meta">
-      <span class="heatmap-detail" id="heatmap-detail">点击或悬停方块查看当日记录</span>
-      <div class="heatmap-legend" aria-hidden="true">
-        <span>少</span>
-        <span class="heatmap-legend-cell level-0"></span>
-        <span class="heatmap-legend-cell level-1"></span>
-        <span class="heatmap-legend-cell level-2"></span>
-        <span class="heatmap-legend-cell level-3"></span>
-        <span>多</span>
-      </div>
-    </div>
+    </section>
 
-    <!-- Yearly stats -->
-    <h3 style="margin-top: var(--space-xl);">按年统计</h3>
-    <div class="bar-chart">
-      {Object.entries(byYear).sort((a, b) => Number(b[0]) - Number(a[0])).map(([year, data]) => {
-        const maxCount = Math.max(...Object.values(byYear).map(d => d.count), 1);
-        const pct = (data.count / maxCount) * 100;
-        return (
-          <div class="bar-row">
-            <span class="bar-label">{year}</span>
-            <div class="bar-track">
-              <div class="bar-fill" style={'width: ' + pct + '%'}></div>
-            </div>
-            <span class="bar-value">{data.count} 篇 · {(data.words / 1000).toFixed(1)}k 字</span>
-          </div>
-        );
-      })}
-    </div>
+    <div class="stats-topics-row">
+      <!-- Category distribution -->
+      <section class="stats-panel" aria-label="分类分布">
+        <div class="stats-panel-head">
+          <h2>分类分布</h2>
+          <span class="stats-panel-kicker">CATEGORIES</span>
+        </div>
+        <div class="tag-cloud">
+          {sortedCats.map(([cat, count]) => {
+            const size = 0.85 + (count / Math.max(...sortedCats.map(c => c[1]), 1)) * 0.25;
+            return <a href={'/categories/#' + cat} style={'font-size: ' + size + 'rem;'}>{cat}<span class="tag-count">{count}</span></a>;
+          })}
+        </div>
+      </section>
 
-    <!-- Category distribution -->
-    <h3 style="margin-top: var(--space-xl);">分类分布</h3>
-    <div class="tag-cloud">
-      {sortedCats.map(([cat, count]) => {
-        const size = 0.85 + (count / Math.max(...sortedCats.map(c => c[1]), 1)) * 0.4;
-        return <a href={'/categories/#' + cat} style={'font-size: ' + size + 'rem;'}>{cat}<span class="tag-count">{count}</span></a>;
-      })}
-    </div>
-
-    <!-- Tag cloud -->
-    <h3 style="margin-top: var(--space-xl);">标签分布</h3>
-    <div class="tag-cloud">
-      {sortedTags.map(([tag, count]) => {
-        const size = 0.85 + (count / Math.max(...sortedTags.map(t => t[1]), 1)) * 0.4;
-        return <a href={'/tags/#' + tag} style={'font-size: ' + size + 'rem;'}>{tag}<span class="tag-count">{count}</span></a>;
-      })}
+      <!-- Tag cloud -->
+      <section class="stats-panel" aria-label="标签分布">
+        <div class="stats-panel-head">
+          <h2>标签分布</h2>
+          <span class="stats-panel-kicker">TAGS</span>
+        </div>
+        <div class="tag-cloud">
+          {sortedTags.map(([tag, count]) => {
+            const size = 0.85 + (count / Math.max(...sortedTags.map(t => t[1]), 1)) * 0.25;
+            return <a href={'/tags/#' + tag} style={'font-size: ' + size + 'rem;'}>{tag}<span class="tag-count">{count}</span></a>;
+          })}
+        </div>
+      </section>
     </div>
 
     <!-- Longest posts -->
-    <h3 style="margin-top: var(--space-xl);">最长的文章</h3>
-    <ol class="top-list">
-      {longest.map(p => (
-        <li>
-          <a href={'/posts/' + p.id + '/'}>{p.data.title}</a>
-          <span class="top-list-meta">{wordCountOf(p.body)} 字 · {readingMinutesOf(p.body)} 分钟</span>
-        </li>
-      ))}
-    </ol>
+    <section class="stats-panel" aria-label="最长的文章">
+      <div class="stats-panel-head">
+        <h2>最长的文章</h2>
+        <span class="stats-panel-kicker">LONGEST</span>
+      </div>
+      <ol class="top-list">
+        {longest.map(p => (
+          <li>
+            <a href={'/posts/' + p.id + '/'}>{p.data.title}</a>
+            <span class="top-list-meta">{wordCountOf(p.body)} 字 · {readingMinutesOf(p.body)} 分钟</span>
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <a href="/" class="page-end">← 返回首页</a>
   </div>
@@ -194,35 +220,50 @@ const longest = [...posts].sort((a, b) => wordCountOf(b.body) - wordCountOf(a.bo
 </script>
 
 <style>
-  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); margin: var(--space-lg) 0; }
-  .stat-card { text-align: center; padding: var(--space-lg); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); }
-  .stat-value { display: block; font-size: 2.3rem; font-weight: 600; color: var(--accent); line-height: 1.15; }
-  .stat-label { font-size: 0.92rem; color: var(--text-tertiary); }
-  .heatmap { overflow-x: auto; display: flex; gap: 6px; margin: var(--space-md) 0 var(--space-sm); }
-  .heatmap-labels { display: flex; flex-direction: column; gap: 3px; padding-top: 0; }
+  .stats-page { display: flex; flex-direction: column; gap: 18px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .stat-card { text-align: center; padding: 20px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+  .stat-value { display: block; font-size: 2.15rem; font-weight: 600; color: var(--accent); line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat-label { font-size: 0.9rem; color: var(--text-tertiary); }
+  .stats-panel { min-width: 0; padding: 22px 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+  :global(html.dark) .stats-panel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-sm); }
+  .stats-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .stats-panel-head h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text-primary); }
+  .stats-panel-kicker { font: 11px/1 var(--font-mono); letter-spacing: 0.14em; color: var(--text-tertiary); }
+  .stats-topics-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 18px; }
+  .stats-panel .tag-cloud { margin-bottom: 0; }
+  .heatmap { overflow-x: auto; max-width: 100%; display: flex; gap: 6px; margin: 0 0 12px; padding-bottom: 4px; }
+  .heatmap-labels { display: flex; flex-direction: column; gap: 3px; padding-top: 0; flex-shrink: 0; }
   .heatmap-day-label { font-size: 0.75rem; color: var(--text-tertiary); height: 12px; line-height: 12px; }
   .heatmap-grid { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px; }
   .heatmap-cell { width: 12px; height: 12px; border-radius: 2px; background: var(--bg-code); cursor: pointer; }
   .heatmap-cell.level-1, .heatmap-legend-cell.level-1 { background: color-mix(in srgb, var(--accent) 28%, var(--bg-code)); }
   .heatmap-cell.level-2, .heatmap-legend-cell.level-2 { background: color-mix(in srgb, var(--accent) 60%, var(--bg-code)); }
   .heatmap-cell.level-3, .heatmap-legend-cell.level-3 { background: var(--accent); }
-  .heatmap-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.88rem; color: var(--text-tertiary); margin-bottom: var(--space-md); }
+  .heatmap-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.88rem; color: var(--text-tertiary); }
   .heatmap-legend { display: flex; align-items: center; gap: 4px; font-size: 0.82rem; }
   .heatmap-legend-cell { width: 11px; height: 11px; border-radius: 2px; background: var(--bg-code); display: inline-block; }
-  .bar-chart { display: flex; flex-direction: column; gap: var(--space-sm); margin: var(--space-md) 0; }
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
   .bar-row { display: flex; align-items: center; gap: var(--space-md); }
-  .bar-label { width: 54px; font-weight: 600; font-size: 0.95rem; color: var(--text-secondary); flex-shrink: 0; }
-  .bar-track { flex: 1; height: 24px; background: var(--bg-code); border-radius: var(--radius-sm); overflow: hidden; }
-  .bar-fill { height: 100%; background: var(--accent); border-radius: var(--radius-sm); transition: width var(--dur-3) var(--ease); }
-  .bar-value { width: 148px; font-size: 0.88rem; color: var(--text-tertiary); flex-shrink: 0; text-align: right; }
-  .top-list { list-style: decimal; padding-left: 1.5em; }
-  .top-list li { margin: var(--space-sm) 0; }
-  .top-list-meta { font-size: 0.88rem; color: var(--text-tertiary); margin-left: var(--space-sm); }
+  .bar-label { width: 54px; font: 600 0.92rem var(--font-mono); color: var(--text-secondary); flex-shrink: 0; }
+  .bar-track { flex: 1; height: 22px; background: var(--bg-code); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent) 0%, #06b6d4 100%); border-radius: 999px; transition: width var(--dur-3) var(--ease); }
+  .bar-value { width: 148px; font: 0.86rem var(--font-mono); color: var(--text-tertiary); flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .top-list { list-style: decimal; padding-left: 1.4em; margin: 0; }
+  .top-list li { margin: 10px 0; color: var(--text-secondary); }
+  .top-list li a { color: var(--text-primary); text-decoration: none; font-weight: 500; }
+  .top-list li a:hover { color: var(--accent); }
+  .top-list-meta { font: 0.84rem var(--font-mono); color: var(--text-tertiary); margin-left: var(--space-sm); }
+  .stats-page .page-end { align-self: flex-start; margin-top: 20px; }
+  @media (max-width: 820px) {
+    .stats-topics-row { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (max-width: 640px) {
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stats-panel { padding: 18px 16px; }
     .bar-row { flex-wrap: wrap; gap: 6px 10px; }
     .bar-track { min-width: 140px; }
-    .bar-value { width: auto; font-size: 0.85rem; text-align: left; }
+    .bar-value { width: auto; font-size: 0.84rem; text-align: left; }
     .heatmap-meta { flex-wrap: wrap; }
   }
 </style>

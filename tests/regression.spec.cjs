@@ -134,6 +134,7 @@ test('random route chooses at visit time', async ({ browser }) => {
 test('heatmap aligns weekdays and does not overflow mobile page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/stats/');
+  await expect(page.locator('.stats-panel')).toHaveCount(5);
   const cells = page.locator('.heatmap-cell');
   expect(await cells.count()).toBeGreaterThanOrEqual(365);
   const [first, second, nextWeek] = await cells.evaluateAll(elements => [0, 1, 7].map(i => { const r = elements[i].getBoundingClientRect(); return { x: r.x, y: r.y }; }));
@@ -316,7 +317,7 @@ test('tilt cards stay responsive and cmdk quick actions work', async ({ page }) 
   await page.goto('/about/');
   await expect(page.locator('.about-hero')).toBeVisible();
   await expect(page.locator('.gear-item')).toHaveCount(4);
-  await expect(page.locator('.dir-card')).toHaveCount(9);
+  await expect(page.locator('.dir-card')).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 
   expect(errors).toEqual([]);

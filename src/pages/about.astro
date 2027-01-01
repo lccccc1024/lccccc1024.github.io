@@ -15,19 +15,13 @@ const years = posts.map((p) => p.data.date.getFullYear());
 const firstYear = years.length ? Math.min(...years) : new Date().getFullYear();
 const lastYear = years.length ? Math.max(...years) : firstYear;
 
-const catCount = new Set(posts.flatMap((p) => p.data.categories || [])).size;
-const tagCount = new Set(posts.flatMap((p) => p.data.tags || [])).size;
-
 const directory = [
-  { href: '/archive/', title: '文章归档', desc: '按年份回看所有写下的文字', count: `${postCount} 篇` },
+  { href: '/archive/', title: '文章归档', desc: '按年份、分类与标签浏览全部文章', count: `${postCount} 篇` },
   { href: '/light/', title: '电影清单', desc: '银幕光影与近期观影海报', count: `${movies.length} 部` },
   { href: '/readlist/', title: '阅读清单', desc: '翻过的书与在读/搁浅记录', count: `${books.length} 本` },
   { href: '/places/', title: '足迹地图', desc: '去过的城市坐标与行程备注', count: `${places.length} 座` },
   { href: '/want/', title: '心愿单', desc: '想买清单与已购装备账本', count: `${wishlist.length} 项` },
   { href: '/stats/', title: '写作统计', desc: '字数趋势、分类分布与热力图', count: `${totalWordsK}k 字` },
-  { href: '/categories/', title: '文章分类', desc: '按主题浏览博客内容', count: `${catCount} 类` },
-  { href: '/tags/', title: '文章标签', desc: '按关键词检索散落的话题', count: `${tagCount} 个` },
-  { href: '/random/', title: '随便看看', desc: '随机跳转一篇旧文重读', count: '↗' },
 ];
 ---
 

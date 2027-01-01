@@ -22,9 +22,9 @@
 .post-title {
   margin-bottom: 18px;
   font-size: clamp(32px, 3.8vw, 44px);
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.012em;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
 }
 
 .post-meta {
@@ -232,18 +232,20 @@ html.dark .post-content pre.astro-code {
 
 .list-filter-input {
   width: min(340px, 100%);
-  padding: 9px 13px;
+  padding: 9px 14px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
   color: var(--text-primary);
   font-size: 15px;
   font-family: var(--font-sans);
-  transition: border-color var(--dur-2) var(--ease);
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
 
 .list-filter-input:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
   outline: none;
 }
 
@@ -257,17 +259,47 @@ html.dark .post-content pre.astro-code {
   white-space: nowrap;
 }
 
-/* TOC / 系列 / 签名 / 时效提示：平面，不抢正文 */
+/* TOC / 系列 / 签名 / 时效提示：统一为方向 2 轻卡片 */
 .post-toc,
 .post-series,
 .post-signature,
 .post-age-notice {
-  background: var(--bg-code);
-  border: 0;
-  border-left: 2px solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   padding: 16px 20px;
+}
+
+.post-series,
+.post-age-notice {
+  border-left: 3px solid var(--accent);
+}
+
+html.dark .post-toc,
+html.dark .post-series,
+html.dark .post-signature,
+html.dark .post-age-notice {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-sm);
+}
+
+.post-nav a {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html.dark .post-nav a {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-sm);
+}
+
+.post-nav a:hover {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
 }
 
 .post-toc a {
@@ -350,7 +382,12 @@ html.dark .post-content pre.astro-code {
   background: none;
   border: 0;
   border-radius: 0;
+  box-shadow: none;
   font-size: 15px;
+}
+
+html.dark .post-rail .post-toc {
+  box-shadow: none;
 }
 
 .post-rail .toc-title {
@@ -396,18 +433,22 @@ html.dark .post-content pre.astro-code {
 }
 
 .rail-tags a {
-  padding: 4px 10px;
-  font-size: 14px;
+  padding: 5px 12px;
+  font-size: 13.5px;
   color: var(--text-secondary);
+  background: var(--bg-card);
   text-decoration: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  transition: color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
 }
 
 .rail-tags a:hover {
   color: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-light);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
 }
 
 .rail-list {
@@ -525,9 +566,9 @@ html.dark .post-content pre.astro-code {
 .list-page-title {
   margin: 0;
   font-size: clamp(30px, 3.4vw, 40px);
-  font-weight: 500;
-  line-height: 1.32;
-  letter-spacing: 0.012em;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   background: none;
   -webkit-text-fill-color: currentColor;
@@ -572,19 +613,24 @@ html.dark .post-content pre.astro-code {
 }
 
 .tag-cloud a {
-  padding: 8px 14px;
-  font-size: 15.5px;
+  padding: 7px 14px;
+  font-size: 14.5px;
   color: var(--text-secondary);
-  background: transparent;
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  transition: color 0.18s ease, border-color 0.18s ease;
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
 }
 
 .tag-cloud a:hover {
   color: var(--accent);
-  border-color: var(--accent);
-  transform: none;
+  background: var(--accent-light);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 /* ============ 表格 ============ */
@@ -592,19 +638,26 @@ html.dark .post-content pre.astro-code {
 .table-container {
   background: transparent;
   border: 0;
-  border-top: 1px solid var(--border);
   border-radius: 0;
   box-shadow: none;
 }
 
 .table-container table {
   margin: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark .table-container table {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-sm);
 }
 
 .table-container th {
-  background: transparent;
+  background: color-mix(in srgb, var(--bg-code) 65%, var(--bg-card));
   color: var(--text-tertiary);
-  font: 13.5px var(--font-mono);
+  font: 13px var(--font-mono);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -618,56 +671,59 @@ html.dark .post-content pre.astro-code {
   padding-bottom: 15px;
 }
 
+.table-container tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--bg-code) 42%, transparent);
+}
+
 .table-container tbody tr:hover {
   background: var(--bg-hover);
 }
 
-/* ============ 关于 / 统计 ============ */
-
-.about-card {
-  background: transparent;
-  border: 0;
-  border-left: 2px solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
-  padding: 4px 0 4px 22px;
-}
-
-.totals {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 20px;
-}
+/* ============ 统计 ============ */
 
 .stat-card {
-  box-shadow: none;
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.bar-chart .bar-fill {
-  background: var(--accent);
-  background-image: none;
+html.dark .stat-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-sm);
 }
 
 /* ============ 搜索 / 命令面板 ============ */
 
 .search-box {
   margin-top: 40px;
-  padding-top: 24px;
+  padding-top: 28px;
+  border: 0;
   border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
 }
 
-.search-inner {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+.search-box:focus-within {
+  border-color: var(--border);
   box-shadow: none;
 }
 
+.search-inner {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+.search-inner:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
 .cmdk-modal {
-  background: var(--bg-body);
+  background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -681,9 +737,9 @@ html.dark .post-content pre.astro-code {
 }
 
 .back-to-top {
-  background: var(--bg-body);
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
 }
 
 .back-to-top:hover {
@@ -849,7 +905,9 @@ html.dark .post-content pre.astro-code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .archive-item:hover {
+  .archive-item:hover,
+  .tag-cloud a:hover,
+  .page-end:hover {
     transform: none;
   }
 }
@@ -928,18 +986,27 @@ html.dark .post-content pre.astro-code {
 }
 
 .page-end {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 40px 0 8px;
-  padding-bottom: 2px;
-  font-size: 15px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  font-size: 14.5px;
+  font-weight: 500;
   color: var(--text-secondary);
   text-decoration: none;
-  border-bottom: 1px solid var(--border);
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
 }
 
 .page-end:hover {
-  color: var(--text-primary);
-  border-bottom-color: var(--text-secondary);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+  transform: translateY(-1px);
 }
 
 /* 页头下方的一行说明（原 .stats） */
@@ -965,18 +1032,30 @@ html.dark .post-content pre.astro-code {
   gap: 6px;
   margin: 56px 0 20px;
   font-size: 88px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
 .error-404-num {
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .error-404-zero {
-  color: var(--text-tertiary);
+  background: linear-gradient(120deg, #2563eb 0%, #0284c7 48%, #06b6d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+html.dark .error-404-zero {
+  background: linear-gradient(120deg, #60a5fa 0%, #38bdf8 50%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 /* =====================================================
@@ -1159,7 +1238,7 @@ html.dark .tilt-card.tone-clay {
   aspect-ratio: 2 / 3;
   min-height: 0;
   padding: 12px 12px 11px;
-  background: #171716;
+  background: #0f172a;
   border-color: color-mix(in srgb, var(--border) 88%, transparent);
 }
 
@@ -1212,32 +1291,32 @@ html.dark .tilt-card.tone-clay {
 .tilt-card.has-cover .media-card-year {
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(18, 18, 17, 0.58);
+  background: rgba(15, 23, 42, 0.58);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  color: rgba(250, 248, 243, 0.94);
+  color: rgba(248, 250, 252, 0.94);
   font-size: 11px;
   line-height: 1.35;
 }
 
 .tilt-card.has-cover .media-card-title {
-  color: #faf8f3;
+  color: #f8fafc;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .tilt-card.has-cover .media-card-sub {
-  color: rgba(250, 248, 243, 0.84);
+  color: rgba(248, 250, 252, 0.84);
 }
 
 .tilt-card.has-cover .media-card-foot {
   padding-top: 8px;
-  border-top-color: rgba(250, 248, 243, 0.22);
-  color: rgba(250, 248, 243, 0.8);
+  border-top-color: rgba(248, 250, 252, 0.22);
+  color: rgba(248, 250, 252, 0.8);
 }
 
 .tilt-card.has-cover .media-card-ext,
 .tilt-card.has-cover .status-abandoned {
-  color: rgba(250, 248, 243, 0.9);
+  color: rgba(248, 250, 252, 0.9);
 }
 
 .tilt-glare {
