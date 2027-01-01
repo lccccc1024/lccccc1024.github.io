@@ -3,6 +3,18 @@
    云白 / 深海炭黑 + 电光钴蓝与青色极光，三叠互动兴趣卡片。
    ===================================================== */
 
+@property --mx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: -999px;
+}
+
+@property --my {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: -999px;
+}
+
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(360px, 460px);
@@ -22,9 +34,7 @@
   padding: 5px 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--bg-card);
   box-shadow: var(--shadow-sm);
   font: 12px/1 var(--font-mono);
   letter-spacing: 0.14em;
@@ -76,17 +86,15 @@ html.dark .hero-gradient {
   -webkit-text-fill-color: transparent;
 }
 
-/* 首屏 Hero Blur-to-Sharp 入场动效（仅首次访问播放） */
+/* 首屏 Hero 入场动效（纯 GPU opacity/transform，仅首次访问播放） */
 @keyframes hero-blur-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
-    filter: blur(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
@@ -216,8 +224,7 @@ html.dark .btn-primary:hover {
   box-shadow: var(--shadow-md);
   transform-origin: center bottom;
   transition: transform 420ms var(--ease-out), box-shadow 360ms var(--ease-out),
-    border-color 260ms var(--ease-out), opacity 300ms var(--ease-out), filter 300ms var(--ease-out);
-  will-change: transform;
+    border-color 260ms var(--ease-out), opacity 300ms var(--ease-out);
 }
 
 .deck-card.is-front {
@@ -248,12 +255,16 @@ html.dark .deck-card.is-front {
 .deck-card > :not(.deck-poster):not(.deck-poster-fallback):not(.deck-scrim):not(.deck-place-glow):not(.deck-post-bar) {
   position: relative;
   z-index: 2;
-  transition: opacity 260ms var(--ease-out), filter 260ms var(--ease-out);
+  transition: opacity 240ms var(--ease-out);
 }
 
 .deck-card:not(.is-front) > :not(.deck-poster):not(.deck-poster-fallback):not(.deck-scrim):not(.deck-place-glow):not(.deck-post-bar) {
-  opacity: 0.22;
-  filter: blur(1.4px);
+  opacity: 0.14;
+}
+
+.deck-card:not(.is-front) .deck-route-pulse {
+  animation: none;
+  opacity: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -268,8 +279,7 @@ html.dark .deck-card.is-front {
   }
 
   .deck-stage:hover .deck-card:not(.is-front) > :not(.deck-poster):not(.deck-poster-fallback):not(.deck-scrim):not(.deck-place-glow):not(.deck-post-bar) {
-    opacity: 0.65;
-    filter: blur(0.4px);
+    opacity: 0.62;
   }
 
   .deck-card.is-front:hover {
@@ -288,7 +298,6 @@ html.dark .deck-card.is-front {
   .deck-card.is-right:hover > :not(.deck-poster):not(.deck-poster-fallback):not(.deck-scrim):not(.deck-place-glow):not(.deck-post-bar),
   .deck-card.is-left:hover > :not(.deck-poster):not(.deck-poster-fallback):not(.deck-scrim):not(.deck-place-glow):not(.deck-post-bar) {
     opacity: 1;
-    filter: none;
   }
 }
 
@@ -350,11 +359,9 @@ html.dark .deck-card.is-front {
 }
 
 .deck-chip--glass {
-  background: rgba(15, 23, 42, 0.48);
+  background: rgba(15, 23, 42, 0.72);
   color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .deck-meta-mono {
@@ -495,10 +502,8 @@ html.dark .deck-card.is-front {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.4;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: bento-pulse 2.6s var(--ease-out) infinite;
+  opacity: 0.55;
+  animation: bento-pulse 2.6s ease-in-out infinite;
 }
 
 .deck-route-text {
@@ -569,10 +574,8 @@ html.dark .deck-card.is-front {
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-code) 82%, transparent);
+  background: var(--bg-code);
   border: 1px solid var(--border);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .deck-tab {
@@ -631,6 +634,7 @@ html.dark .deck-card.is-front {
   color: inherit;
   text-decoration: none;
   overflow: hidden;
+  contain: layout style paint;
   transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 }
 
@@ -731,21 +735,17 @@ html.dark .deck-card.is-front {
 .bento-dot-pulse {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.2;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: bento-pulse 2.8s var(--ease-out) infinite;
+  stroke-width: 1.4;
+  opacity: 0.55;
+  animation: bento-pulse 2.6s ease-in-out infinite;
 }
 
 @keyframes bento-pulse {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.6;
+  0%, 100% {
+    opacity: 0.65;
   }
-  75%, 100% {
-    transform: scale(2.4);
-    opacity: 0;
+  50% {
+    opacity: 0.14;
   }
 }
 
@@ -974,7 +974,7 @@ html.dark .deck-card.is-front {
     transition: opacity var(--dur-2) var(--ease-out);
   }
 
-  .bento-grid:hover .bento-card::before {
+  .bento-card:hover::before {
     opacity: 1;
   }
 
