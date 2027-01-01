@@ -52,7 +52,7 @@ const jsonLd = {
   description: postExcerpt,
   author: {
     '@type': 'Person',
-    name: 'Lcc',
+    name: 'Asa',
   },
   keywords: (post.data.tags || []).join(', '),
 };
@@ -109,7 +109,7 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
     <!-- Series navigation -->
     {seriesPosts.length > 1 && (
       <div class="post-series" data-pagefind-ignore>
-        <h4 class="post-series-title">📚 系列文章</h4>
+        <h4 class="post-series-title">系列文章</h4>
         <ul class="post-series-list">
           {seriesPosts.map(sp => (
             <li class={sp.id === post.id ? 'series-current' : ''}>

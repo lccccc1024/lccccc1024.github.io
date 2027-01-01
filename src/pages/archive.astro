@@ -11,12 +11,19 @@ posts.forEach(post => {
   yearMap[year].push(post);
 });
 const years = Object.keys(yearMap).sort((a, b) => Number(b) - Number(a));
+const catCount = new Set(posts.flatMap((p) => p.data.categories || [])).size;
+const tagCount = new Set(posts.flatMap((p) => p.data.tags || [])).size;
 ---
 
 <PageLayout title="文章归档">
   <div class="page-head">
     <h1 class="page-title">文章归档</h1>
     <p class="page-sub">共 {posts.length} 篇，从 {years[years.length - 1]} 年写到现在。</p>
+    <nav class="archive-tabs" aria-label="归档视图切换">
+      <a class="archive-tab" href="/archive/" aria-current="page">全部归档<span class="archive-tab-count">{posts.length}</span></a>
+      <a class="archive-tab" href="/categories/">按分类<span class="archive-tab-count">{catCount}</span></a>
+      <a class="archive-tab" href="/tags/">按标签<span class="archive-tab-count">{tagCount}</span></a>
+    </nav>
   </div>
 
   <div class="archive-groups">

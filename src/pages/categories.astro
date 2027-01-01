@@ -12,6 +12,7 @@ posts.forEach(post => {
   });
 });
 const cats = Object.keys(catMap).sort();
+const tagCount = new Set(posts.flatMap((p) => p.data.tags || [])).size;
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
 ---
 
@@ -19,6 +20,11 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
   <div class="page-head">
     <h1 class="page-title">分类</h1>
     <p class="page-sub">{cats.length} 个分类，共 {posts.length} 篇。</p>
+    <nav class="archive-tabs" aria-label="归档视图切换">
+      <a class="archive-tab" href="/archive/">全部归档<span class="archive-tab-count">{posts.length}</span></a>
+      <a class="archive-tab" href="/categories/" aria-current="page">按分类<span class="archive-tab-count">{cats.length}</span></a>
+      <a class="archive-tab" href="/tags/">按标签<span class="archive-tab-count">{tagCount}</span></a>
+    </nav>
   </div>
 
   {cats.length > 0 && (

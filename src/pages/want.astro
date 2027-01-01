@@ -21,6 +21,9 @@ const sortedWishlist = [
   ...wishlist.filter(item => !item.date),
   ...wishlist.filter(item => Boolean(item.date)),
 ];
+
+const fmtMoney = (n: number) =>
+  n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
 
 <PageLayout title="心愿单" description="个人心愿单">
@@ -30,7 +33,23 @@ const sortedWishlist = [
   </div>
 
   <div class="list-page-content">
-    <p class="stats">共 <strong>{wishlist.length}</strong> 个心愿（已购 <strong>{boughtCount}</strong> 个，未购 <strong>{unboughtCount}</strong> 个）</p>
+    <div class="want-summary" aria-label="心愿单汇总">
+      <div class="want-stat-card">
+        <span class="want-stat-label">心愿总数</span>
+        <strong class="want-stat-value">{wishlist.length} 项</strong>
+        <span class="want-stat-sub">未购 {unboughtCount} · 已购 {boughtCount}</span>
+      </div>
+      <div class="want-stat-card is-accent">
+        <span class="want-stat-label">待实现预算</span>
+        <strong class="want-stat-value">¥{fmtMoney(unboughtTotal)}</strong>
+        <span class="want-stat-sub">{unboughtCount} 项未购 · 自动排在前列</span>
+      </div>
+      <div class="want-stat-card">
+        <span class="want-stat-label">已拔草总计</span>
+        <strong class="want-stat-value">¥{fmtMoney(boughtTotal)}</strong>
+        <span class="want-stat-sub">{boughtCount} 项已购</span>
+      </div>
+    </div>
 
     <div class="table-container">
       <table>
@@ -61,12 +80,77 @@ const sortedWishlist = [
       </table>
     </div>
 
-    <div class="totals">
-      已购总价：<strong>{boughtTotal.toFixed(2)}</strong> 元<br />
-      未购总价：<strong>{unboughtTotal.toFixed(2)}</strong> 元
-    </div>
-
-<a href="/" class="page-end">← 返回首页</a>
+    <a href="/" class="page-end">← 返回首页</a>
   </div>
-<script is:inline src="/js/list-pages.js" defer></script>
+  <script is:inline src="/js/list-pages.js" defer></script>
+  <style>
+    .want-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: var(--space-lg);
+    }
+
+    .want-stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 18px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    :global(html.dark) .want-stat-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-sm);
+    }
+
+    .want-stat-card.is-accent {
+      border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent-light) 48%, var(--bg-card)), var(--bg-card));
+    }
+
+    .want-stat-label {
+      font: 12px/1 var(--font-mono);
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+    }
+
+    .want-stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .want-stat-card.is-accent .want-stat-value {
+      color: var(--accent);
+    }
+
+    .want-stat-sub {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 640px) {
+      .want-summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .want-stat-card {
+        padding: 15px 16px;
+      }
+
+      .want-stat-value {
+        font-size: 22px;
+      }
+    }
+  </style>
 </PageLayout>

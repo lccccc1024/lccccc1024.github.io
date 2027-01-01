@@ -29,8 +29,6 @@ const currentYear = new Date().getFullYear();
           </div>
         </div>
       </div>
-      <a href="/tags/">标签</a>
-      <a href="/categories/">分类</a>
       <a href="/stats/">统计</a>
       <a href="/random/">随便看看</a>
       <a href="/about/">关于</a>
@@ -63,7 +61,7 @@ const currentYear = new Date().getFullYear();
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="footer-copy">&copy; <span id="footer-year">{currentYear}</span> Lcc</span>
+      <span class="footer-copy">&copy; <span id="footer-year">{currentYear}</span> Asa</span>
       <span class="footer-powered">把日常写成值得回看的片段 · Astro</span>
     </div>
   </footer>
@@ -122,10 +120,16 @@ const currentYear = new Date().getFullYear();
       }
       document.body.style.overflow = '';
 
-      // 当前页高亮
+      // 当前页高亮（归档子视图 /categories/ 与 /tags/ 同步高亮顶栏「归档」）
+      const currentPath = window.location.pathname;
+      const inArchiveGroup = ['/archive/', '/categories/', '/tags/'].includes(currentPath);
       document.querySelectorAll<HTMLAnchorElement>('.top-nav a, .nav-overlay-links a').forEach((link) => {
-        if (link.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
+        const isArchiveNavLink = link.closest('.top-nav') && link.pathname === '/archive/';
+        if (link.pathname === currentPath || (isArchiveNavLink && inArchiveGroup)) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
       });
 
       // 页脚年份动态同步（防止跨年未重新构建时停留在旧年份）

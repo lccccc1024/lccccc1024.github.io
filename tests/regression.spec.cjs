@@ -221,6 +221,11 @@ test('view transitions preserve dark theme, re-init widgets, and keep excerpts c
   await page.waitForURL('**/archive/');
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(page.locator('.archive-groups')).toBeVisible();
+  await expect(page.locator('.top-nav > a, .top-nav > .nav-drop')).toHaveCount(5);
+  await expect(page.locator('.archive-tab')).toHaveCount(3);
+  await page.locator('.archive-tab[href="/categories/"]').click();
+  await page.waitForURL('**/categories/');
+  await expect(page.locator('.top-nav a[href="/archive/"]')).toHaveAttribute('aria-current', 'page');
 
   await page.locator('.wordmark').click();
   await page.waitForURL(url => url.pathname === '/');
@@ -323,6 +328,9 @@ test('list-pages stays isolated from posts, sorts empty/range dates, and want sh
   await stubAmap(page);
 
   await page.goto('/want/');
+  await expect(page.locator('.want-stat-card')).toHaveCount(3);
+  await expect(page.locator('.footer-copy')).toContainText('Asa');
+  await expect(page.locator('.footer-copy')).not.toContainText('Lcc');
   const glassesRow = page.locator('tbody tr').filter({ hasText: '米家方框尼龙偏光太阳镜' });
   await expect(glassesRow).toContainText('已购');
   await expect(glassesRow).not.toContainText('N/A');
@@ -335,6 +343,9 @@ test('list-pages stays isolated from posts, sorts empty/range dates, and want sh
   expect(lastUnboughtIdx).toBeLessThan(firstBoughtIdx);
   const footerYear = Number(await page.locator('#footer-year').textContent());
   expect(footerYear).toBeGreaterThanOrEqual(2027);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   await page.goto('/places/');
   const dateHeader = page.locator('.list-page-content thead th').nth(2);
