@@ -304,6 +304,11 @@ test('list-pages stays isolated from posts, sorts empty/range dates, and want sh
   await expect(glassesRow).not.toContainText('N/A');
   const mbpRow = page.locator('tbody tr').filter({ hasText: '14寸 MacBook Pro (ProLED XDR显示屏)' });
   await expect(mbpRow).toContainText('22999.00');
+  const rowStrikeFlags = await page.locator('tbody tr').evaluateAll(rows => rows.map(r => r.classList.contains('strike')));
+  const firstBoughtIdx = rowStrikeFlags.indexOf(true);
+  const lastUnboughtIdx = rowStrikeFlags.lastIndexOf(false);
+  expect(firstBoughtIdx).toBeGreaterThan(0);
+  expect(lastUnboughtIdx).toBeLessThan(firstBoughtIdx);
   const footerYear = Number(await page.locator('#footer-year').textContent());
   expect(footerYear).toBeGreaterThanOrEqual(2027);
 

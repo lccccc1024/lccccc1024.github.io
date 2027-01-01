@@ -16,6 +16,11 @@ wishlist.forEach(item => {
     unboughtCount++;
   }
 });
+
+const sortedWishlist = [
+  ...wishlist.filter(item => !item.date),
+  ...wishlist.filter(item => Boolean(item.date)),
+];
 ---
 
 <PageLayout title="心愿单" description="个人心愿单">
@@ -39,7 +44,7 @@ wishlist.forEach(item => {
           </tr>
         </thead>
         <tbody>
-          {wishlist.map((item, i) => (
+          {sortedWishlist.map((item, i) => (
             <tr class={item.date ? 'strike' : ''}>
               <td data-label="序号">{i + 1}</td>
               <td data-label="名称">{item.title}</td>
