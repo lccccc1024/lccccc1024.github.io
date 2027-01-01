@@ -4,8 +4,8 @@
   "description": "分享日常杂记、技术笔记的极简博客",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#285c4d",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
   "icons": [
     {
       "src": "/lccccc1024.png",

@@ -1,35 +1,34 @@
 /* =====================================================
    设计系统 · Design tokens
-   一个暖白、一个墨、一个低饱和强调色。
-   中文排版约定：不用负字距，标题字重不超过 600。
+   云白 / 深海炭黑 + 电光钴蓝与青色极光（Linear × Apple 先锋科技风）
    ===================================================== */
 
 :root {
   /* —— 表面 —— */
-  --bg-body: #faf9f6;
+  --bg-body: #f8fafc;
   --bg-card: #ffffff;
-  --bg-nav: rgba(250, 249, 246, 0.88);
-  --bg-code: #f2f1ec;
-  --bg-hover: #f4f3ee;
+  --bg-nav: rgba(248, 250, 252, 0.82);
+  --bg-code: #f1f5f9;
+  --bg-hover: #eef2f7;
 
   /* —— 文字 —— */
-  --text-primary: #1a1a18;
-  --text-secondary: #5f5f59;
-  --text-tertiary: #9c9c94;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
 
-  /* —— 强调 —— */
-  --accent: #2b5a4b;
-  --accent-hover: #1f4539;
-  --accent-light: #edf1ee;
+  /* —— 强调（电光钴蓝）—— */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-light: #eff6ff;
 
   /* —— 描边 —— */
-  --border: #e6e4dd;
-  --border-light: #f0eee8;
+  --border: #e2e8f0;
+  --border-light: #eef2f6;
 
-  /* —— 阴影（只在必要时用）—— */
-  --shadow-sm: 0 1px 2px rgba(26, 26, 24, 0.04);
-  --shadow-md: 0 6px 18px rgba(26, 26, 24, 0.06);
-  --shadow-lg: 0 14px 32px rgba(26, 26, 24, 0.08);
+  /* —— 阴影 —— */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 28px rgba(37, 99, 235, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 22px 50px rgba(37, 99, 235, 0.12), 0 8px 20px rgba(15, 23, 42, 0.06);
 
   /* —— 圆角 —— */
   --radius-sm: 6px;
@@ -80,26 +79,26 @@
 }
 
 html.dark {
-  --bg-body: #141413;
-  --bg-card: #1c1c1a;
-  --bg-nav: rgba(20, 20, 19, 0.88);
-  --bg-code: #232320;
-  --bg-hover: #1f1f1d;
+  --bg-body: #080c14;
+  --bg-card: #0f1523;
+  --bg-nav: rgba(8, 12, 20, 0.82);
+  --bg-code: #141c2f;
+  --bg-hover: #172136;
 
-  --text-primary: #eeede8;
-  --text-secondary: #a8a79f;
-  --text-tertiary: #6f6f68;
+  --text-primary: #f1f5f9;
+  --text-secondary: #a3b3c9;
+  --text-tertiary: #8294ad;
 
-  --accent: #8fb9a4;
-  --accent-hover: #a8cbb8;
-  --accent-light: #1e2a24;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-light: rgba(96, 165, 250, 0.14);
 
-  --border: #2b2b28;
-  --border-light: #22221f;
+  --border: #1e293b;
+  --border-light: #151e30;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
 }
 
 /* 超宽屏：外壳再放宽一档 */
@@ -128,19 +127,26 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* 细微纸张噪点纹理（不挡点击、极低透明度） */
+/* 顶部柔和钴蓝 / 青色极光晕染（低饱和通透氛围，不挡点击） */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: 0;
   pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 1;
+  background:
+    radial-gradient(60% 42% at 16% -6%, rgba(37, 99, 235, 0.11), transparent 68%),
+    radial-gradient(50% 38% at 84% 2%, rgba(6, 182, 212, 0.10), transparent 66%),
+    radial-gradient(45% 32% at 52% 18%, rgba(99, 102, 241, 0.05), transparent 72%);
 }
 
 html.dark body::before {
-  opacity: 0.032;
+  opacity: 1;
+  background:
+    radial-gradient(60% 46% at 18% -6%, rgba(59, 130, 246, 0.20), transparent 68%),
+    radial-gradient(48% 40% at 82% 2%, rgba(6, 182, 212, 0.14), transparent 66%),
+    radial-gradient(46% 34% at 52% 18%, rgba(99, 102, 241, 0.10), transparent 72%);
 }
 
 /* Astro View Transitions 温和过渡 */
@@ -155,11 +161,11 @@ html.dark body::before {
   animation-timing-function: var(--ease-out);
 }
 
-/* 标题一律 500/600，禁止 700+ 触发中文假粗 */
+/* 标题字重 600，现代利落层级 */
 h1, h2, h3, h4, h5, h6 {
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.012em;
+  letter-spacing: 0.005em;
 }
 
 ::selection {

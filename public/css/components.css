@@ -1043,48 +1043,48 @@ html.dark .post-content pre.astro-code {
 }
 
 .tilt-card.tone-sage {
-  --tone-bg: color-mix(in srgb, #2b5a4b 7%, var(--bg-card));
-  --tone-accent: #2b5a4b;
+  --tone-bg: color-mix(in srgb, #0d9488 7%, var(--bg-card));
+  --tone-accent: #0d9488;
 }
 
 .tilt-card.tone-slate {
-  --tone-bg: color-mix(in srgb, #3f5d78 8%, var(--bg-card));
-  --tone-accent: #3f5d78;
+  --tone-bg: color-mix(in srgb, #2563eb 8%, var(--bg-card));
+  --tone-accent: #2563eb;
 }
 
 .tilt-card.tone-ochre {
-  --tone-bg: color-mix(in srgb, #8a6a3d 8%, var(--bg-card));
-  --tone-accent: #8a6a3d;
+  --tone-bg: color-mix(in srgb, #ea580c 8%, var(--bg-card));
+  --tone-accent: #ea580c;
 }
 
 .tilt-card.tone-clay {
-  --tone-bg: color-mix(in srgb, #8c584c 8%, var(--bg-card));
-  --tone-accent: #8c584c;
+  --tone-bg: color-mix(in srgb, #e11d48 8%, var(--bg-card));
+  --tone-accent: #e11d48;
 }
 
 .tilt-card.tone-ink {
-  --tone-bg: color-mix(in srgb, #52524c 7%, var(--bg-card));
+  --tone-bg: color-mix(in srgb, #475569 7%, var(--bg-card));
   --tone-accent: var(--text-secondary);
 }
 
 html.dark .tilt-card.tone-sage {
-  --tone-bg: color-mix(in srgb, #8fb9a4 10%, var(--bg-card));
-  --tone-accent: #8fb9a4;
+  --tone-bg: color-mix(in srgb, #2dd4bf 10%, var(--bg-card));
+  --tone-accent: #2dd4bf;
 }
 
 html.dark .tilt-card.tone-slate {
-  --tone-bg: color-mix(in srgb, #8faec9 10%, var(--bg-card));
-  --tone-accent: #8faec9;
+  --tone-bg: color-mix(in srgb, #60a5fa 10%, var(--bg-card));
+  --tone-accent: #60a5fa;
 }
 
 html.dark .tilt-card.tone-ochre {
-  --tone-bg: color-mix(in srgb, #c8a878 10%, var(--bg-card));
-  --tone-accent: #c8a878;
+  --tone-bg: color-mix(in srgb, #fb923c 10%, var(--bg-card));
+  --tone-accent: #fb923c;
 }
 
 html.dark .tilt-card.tone-clay {
-  --tone-bg: color-mix(in srgb, #c99488 10%, var(--bg-card));
-  --tone-accent: #c99488;
+  --tone-bg: color-mix(in srgb, #fb7185 10%, var(--bg-card));
+  --tone-accent: #fb7185;
 }
 
 /* 书封左侧装订压痕 */

@@ -13,19 +13,34 @@
   align-items: center;
   gap: 36px;
   /* 顶栏内容与外壳左边缘对齐，宽屏下才不会飘在角落 */
-  padding: 22px max(48px, calc((100% - var(--shell)) / 2 + 40px));
+  padding: 18px max(48px, calc((100% - var(--shell)) / 2 + 40px));
   background: var(--bg-nav);
+  border-bottom: 1px solid var(--border-light);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
   font-size: 18px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;
+}
+
+.wordmark::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translateY(-1px);
 }
 
 .wordmark:hover {
@@ -126,8 +141,9 @@
   padding: 0 11px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: transparent;
-  color: var(--text-tertiary);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-secondary);
   font-size: 13.5px;
   cursor: pointer;
   transition: color 0.18s ease, border-color 0.18s ease;

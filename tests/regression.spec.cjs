@@ -2,6 +2,17 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
+async function stubAmap(page) {
+  await page.route('https://webapi.amap.com/**', route => route.fulfill({ contentType: 'application/javascript', body: `
+    window.AMap = {
+      Map: function() { this.add = () => {}; this.setFitView = () => {}; this.setMapStyle = () => {}; },
+      Marker: function() { this.on = () => {}; },
+      InfoWindow: function(options) { document.body.append(options.content); },
+      Pixel: function() {}
+    };
+  ` }));
+}
+
 test('production resources and XML routes exist', async ({ request }) => {
   for (const url of ['/lccccc1024.png', '/robots.txt', '/manifest.json', '/search.json', '/pagefind/pagefind.js']) {
     expect((await request.get(url)).ok(), url).toBeTruthy();
@@ -96,14 +107,7 @@ test('date sorting compares month and day', async ({ page }) => {
 });
 
 test('map treats attacker-controlled HTML as text', async ({ page }) => {
-  await page.route('https://webapi.amap.com/**', route => route.fulfill({ contentType: 'application/javascript', body: `
-    window.AMap = {
-      Map: function() { this.add = () => {}; this.setFitView = () => {}; this.setMapStyle = () => {}; },
-      Marker: function() { this.on = () => {}; },
-      InfoWindow: function(options) { document.body.append(options.content); },
-      Pixel: function() {}
-    };
-  ` }));
+  await stubAmap(page);
   const payload = '<img src=x onerror="window.auditXss=1">';
   await page.goto('/map.html#' + encodeURIComponent(JSON.stringify([{ name: payload, note: payload, date: '0000-00-00', lng: 10, lat: 10 }])));
   await expect(page.locator('b')).toHaveText(payload);
@@ -230,9 +234,21 @@ test('view transitions preserve dark theme, re-init widgets, and keep excerpts c
 test('home bento renders real data, stays within mobile viewport, and links cleanly', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  await stubAmap(page);
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
+  await expect(page.locator('.hero-deck')).toBeVisible();
+  const mainBox = await page.locator('.intro-main').boundingBox();
+  const deckBox = await page.locator('.hero-deck').boundingBox();
+  expect(mainBox && deckBox).toBeTruthy();
+  expect(deckBox.x).toBeGreaterThan(mainBox.x);
+  expect(deckBox.y).toBeLessThan(mainBox.y + mainBox.height);
+  await expect(page.locator('.deck-card')).toHaveCount(3);
+  await expect.poll(() => page.locator('.deck-poster').evaluate(el => el.complete && el.naturalWidth > 0)).toBeTruthy();
+  await page.locator('.deck-tab[data-deck-tab="1"]').click();
+  await expect(page.locator('.deck-tab[data-deck-tab="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.deck-card[data-deck-index="1"]')).toHaveClass(/is-front/);
   await expect(page.locator('.bento-card')).toHaveCount(3);
   await expect(page.locator('.bento-places')).toContainText('座城市');
   await expect(page.locator('.bento-media-item')).toHaveCount(2);
@@ -240,6 +256,7 @@ test('home bento renders real data, stays within mobile viewport, and links clea
 
   // 移动端 390px 无横向溢出
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.hero-deck')).toBeVisible();
   await expect(page.locator('.bento-card')).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 
@@ -297,6 +314,7 @@ test('tilt cards stay responsive and cmdk quick actions work', async ({ page }) 
 test('list-pages stays isolated from posts, sorts empty/range dates, and want shows link_text', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  await stubAmap(page);
 
   await page.goto('/want/');
   const glassesRow = page.locator('tbody tr').filter({ hasText: '米家方框尼龙偏光太阳镜' });

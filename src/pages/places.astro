@@ -3,10 +3,10 @@ import PageLayout from '../layouts/PageLayout.astro';
 import places from '../data/places';
 
 const categoryColors: Record<string, string> = {
-  '旅游': '#2b5a4b',
-  '出差': '#3f5d78',
-  '探亲': '#7a5a3f',
-  '其他': '#6f6f68'
+  '旅游': '#2563eb',
+  '出差': '#0d9488',
+  '探亲': '#7c3aed',
+  '其他': '#64748b'
 }
 
 const sortedPlaces = places.map((place, index) => ({ ...place, originIndex: index })).reverse()

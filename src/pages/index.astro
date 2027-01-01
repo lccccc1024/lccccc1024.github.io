@@ -49,17 +49,152 @@ const latestBook = books[books.length - 1];
 function fmtDate(d: Date) {
   return d.toISOString().slice(0, 10).replace(/-/g, '.');
 }
+
+// 首页叠卡橱窗数据（全部联动站点真实数据）
+const latestPost = sorted[0];
+const latestPlace = places[places.length - 1];
+const recentPlaces = places.slice(-4);
+const recentRoute = recentPlaces.map((p) => p.name).join(' → ');
+const latestCoords = latestPlace
+  ? `${latestPlace.lat.toFixed(2)}°N · ${latestPlace.lng.toFixed(2)}°E`
+  : '—';
+const latestPlaceDate = latestPlace?.date && latestPlace.date !== '0000-00-00'
+  ? latestPlace.date.split(' 至 ')[0]
+  : '足迹';
+const latestPostWords = latestPost ? wordCountOf(latestPost.body) : 0;
+
+// 近期 4 站坐标归一化，生成足迹卡片内的真实折线轨迹
+const routeLngs = recentPlaces.map((p) => p.lng);
+const routeLats = recentPlaces.map((p) => p.lat);
+const minRouteLng = Math.min(...routeLngs);
+const maxRouteLng = Math.max(...routeLngs);
+const minRouteLat = Math.min(...routeLats);
+const maxRouteLat = Math.max(...routeLats);
+const routePoints = recentPlaces.map((p, idx) => {
+  const nx = maxRouteLng === minRouteLng ? 0.5 : (p.lng - minRouteLng) / (maxRouteLng - minRouteLng);
+  const ny = maxRouteLat === minRouteLat ? 0.5 : (maxRouteLat - p.lat) / (maxRouteLat - minRouteLat);
+  return {
+    name: p.name,
+    x: Number((18 + nx * 164).toFixed(1)),
+    y: Number((14 + ny * 38).toFixed(1)),
+    isLast: idx === recentPlaces.length - 1,
+  };
+});
+const routePolyline = routePoints.map((p) => `${p.x},${p.y}`).join(' ');
 ---
 
 <PageLayout title="首页" pageStyles={['/css/home.css']}>
   <section class="intro">
-    <p class="kicker">ASA'S JOURNAL · {firstYear} — {lastYear}</p>
-    <h1 class="hero-title">闲话之间，<br />留住日常。</h1>
-    <p class="lede">一些生活的切片，一些折腾的笔记。把值得记住的事，慢慢写下来。</p>
-    <p class="links">
-      <a href="/archive/">翻开归档 →</a>
-      <a href="/about/">关于这个小站</a>
-    </p>
+    <div class="intro-main">
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>ASA'S LOG · {firstYear} — {lastYear}</p>
+      <h1 class="hero-title">闲话之间，<br /><span class="hero-gradient">留住日常。</span></h1>
+      <p class="lede">一些生活的切片，一些折腾的笔记。把值得记住的事，慢慢写下来。</p>
+      <div class="links">
+        <a class="btn-primary" href="/archive/">翻开归档 →</a>
+        <a class="btn-ghost" href="/about/">关于这个小站</a>
+      </div>
+    </div>
+
+    <aside class="hero-deck" aria-label="近期切面卡片叠">
+      <div class="deck-stage">
+        {latestMovie && (
+          <a
+            class="deck-card deck-card--movie is-front"
+            href="/light/"
+            data-deck-index="0"
+            aria-label={`最新观影：${latestMovie.title}`}
+          >
+            {latestMovie.cover ? (
+              <img
+                class="deck-poster"
+                src={latestMovie.cover}
+                alt={`${latestMovie.title} 海报`}
+                loading="eager"
+                decoding="async"
+              />
+            ) : (
+              <span class="deck-poster-fallback" aria-hidden="true"></span>
+            )}
+            <span class="deck-scrim" aria-hidden="true"></span>
+            <div class="deck-card-top">
+              <span class="deck-chip deck-chip--glass">01 · 观影</span>
+              <span class="deck-meta-mono deck-meta-mono--light">{latestMovie.date || latestMovie.year}</span>
+            </div>
+            <div class="deck-card-bottom deck-card-bottom--light">
+              <strong class="deck-title deck-title--light">{latestMovie.title}</strong>
+              <span class="deck-sub deck-sub--light">{latestMovie.director} · {latestMovie.genre}</span>
+              <span class="deck-link-hint deck-link-hint--light">进入观影清单 ↗</span>
+            </div>
+          </a>
+        )}
+
+        {latestPlace && (
+          <a
+            class="deck-card deck-card--place is-right"
+            href="/places/"
+            data-deck-index="1"
+            aria-label={`最新足迹：${latestPlace.name}`}
+          >
+            <span class="deck-place-glow" aria-hidden="true"></span>
+            <div class="deck-card-top">
+              <span class="deck-chip">02 · 足迹</span>
+              <span class="deck-meta-mono">{places.length} 座城</span>
+            </div>
+            <div class="deck-place-hero">
+              <span class="deck-label">LAST STOP</span>
+              <strong class="deck-city">{latestPlace.name}</strong>
+              <span class="deck-coords">{latestCoords}</span>
+            </div>
+            <div class="deck-route-box" aria-hidden="true">
+              <svg class="deck-route-svg" viewBox="0 0 200 66" fill="none">
+                <polyline points={routePolyline} class="deck-route-line" />
+                {routePoints.map((pt) => (
+                  <g>
+                    {pt.isLast && <circle cx={pt.x} cy={pt.y} r="5.5" class="deck-route-pulse" />}
+                    <circle cx={pt.x} cy={pt.y} r={pt.isLast ? 3.8 : 2.6} class={pt.isLast ? 'deck-route-dot is-last' : 'deck-route-dot'} />
+                  </g>
+                ))}
+              </svg>
+              <span class="deck-route-text">{recentRoute}</span>
+            </div>
+            <div class="deck-foot-row">
+              <span class="deck-meta-mono">{latestPlaceDate}</span>
+              <span class="deck-link-hint">查看足迹 ↗</span>
+            </div>
+          </a>
+        )}
+
+        {latestPost && (
+          <a
+            class="deck-card deck-card--post is-left"
+            href={`/posts/${latestPost.id}/`}
+            data-deck-index="2"
+            aria-label={`最新笔记：${latestPost.data.title}`}
+          >
+            <span class="deck-post-bar" aria-hidden="true"></span>
+            <div class="deck-card-top">
+              <span class="deck-chip">03 · 笔记</span>
+              <span class="deck-meta-mono">{fmtDate(latestPost.data.date)}</span>
+            </div>
+            <div class="deck-post-body">
+              <span class="deck-post-cat">{latestPost.data.categories?.[0] ?? '闲话'}</span>
+              <strong class="deck-title">{latestPost.data.title}</strong>
+              <p class="deck-excerpt">{excerptOf(latestPost, 74)}</p>
+            </div>
+            <div class="deck-foot-row">
+              <span class="deck-meta-mono">{latestPostWords} 字</span>
+              <span class="deck-link-hint">阅读全文 ↗</span>
+            </div>
+          </a>
+        )}
+      </div>
+
+      <div class="deck-controls" role="group" aria-label="切换卡片">
+        <button type="button" class="deck-tab is-active" data-deck-tab="0" aria-pressed="true">01 观影</button>
+        <button type="button" class="deck-tab" data-deck-tab="1" aria-pressed="false">02 足迹</button>
+        <button type="button" class="deck-tab" data-deck-tab="2" aria-pressed="false">03 笔记</button>
+      </div>
+    </aside>
   </section>
 
   <section class="bento" aria-label="小站橱窗">

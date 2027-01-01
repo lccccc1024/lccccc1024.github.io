@@ -55,7 +55,7 @@ const csp = [
   <meta name="twitter:image" content={new URL('/lccccc1024.png', Astro.site)} />
   <link rel="shortcut icon" type="image/png" href="/lccccc1024.png" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" id="meta-theme-color" content="#faf9f6" />
+  <meta name="theme-color" id="meta-theme-color" content="#f8fafc" />
   <link rel="alternate" type="application/rss+xml" title={siteTitle} href="/feed.xml" />
 
   <link rel="stylesheet" href="/css/global.css" />
@@ -73,7 +73,7 @@ const csp = [
         const isDark = t === 'dark' || (!t && p);
         doc.documentElement.classList.toggle('dark', isDark);
         const m = doc.getElementById('meta-theme-color');
-        if (m) m.setAttribute('content', isDark ? '#141413' : '#faf9f6');
+        if (m) m.setAttribute('content', isDark ? '#080c14' : '#f8fafc');
       };
       applyTheme(document);
       if (typeof window.__xianhuaNavId !== 'number') window.__xianhuaNavId = 0;
