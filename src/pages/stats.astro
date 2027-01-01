@@ -13,16 +13,22 @@ const oldest = posts[0]?.data.date || new Date();
 const newest = posts[posts.length - 1]?.data.date || new Date();
 const spanDays = Math.ceil((newest.getTime() - oldest.getTime()) / (1000 * 60 * 60 * 24));
 
-// Heatmap data (last 365 days)
+// Heatmap data (last 365 days in Asia/Shanghai calendar)
 const heatmap: Record<string, number> = {};
-const today = new Date();
+const shanghaiToday = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(new Date());
+const baseDate = new Date(`${shanghaiToday}T00:00:00Z`);
 for (let i = 364; i >= 0; i--) {
-  const d = new Date(today);
-  d.setDate(d.getDate() - i);
+  const d = new Date(baseDate);
+  d.setUTCDate(d.getUTCDate() - i);
   const key = d.toISOString().slice(0, 10);
   heatmap[key] = 0;
 }
-const paddingDays = new Date(Object.keys(heatmap)[0]).getUTCDay();
+const paddingDays = new Date(`${Object.keys(heatmap)[0]}T00:00:00Z`).getUTCDay();
 posts.forEach(p => {
   const key = p.data.date.toISOString().slice(0, 10);
   if (heatmap[key] !== undefined) heatmap[key] = (heatmap[key] || 0) + 1;
@@ -126,7 +132,7 @@ const longest = [...posts].sort((a, b) => wordCountOf(b.body) - wordCountOf(a.bo
     <h3 style="margin-top: var(--space-xl);">分类分布</h3>
     <div class="tag-cloud">
       {sortedCats.map(([cat, count]) => {
-        const size = 0.85 + (count / Math.max(...sortedCats.map(c => c[1]))) * 0.4;
+        const size = 0.85 + (count / Math.max(...sortedCats.map(c => c[1]), 1)) * 0.4;
         return <a href={'/categories/#' + cat} style={'font-size: ' + size + 'rem;'}>{cat}<span class="tag-count">{count}</span></a>;
       })}
     </div>
@@ -135,7 +141,7 @@ const longest = [...posts].sort((a, b) => wordCountOf(b.body) - wordCountOf(a.bo
     <h3 style="margin-top: var(--space-xl);">标签分布</h3>
     <div class="tag-cloud">
       {sortedTags.map(([tag, count]) => {
-        const size = 0.85 + (count / Math.max(...sortedTags.map(t => t[1]))) * 0.4;
+        const size = 0.85 + (count / Math.max(...sortedTags.map(t => t[1]), 1)) * 0.4;
         return <a href={'/tags/#' + tag} style={'font-size: ' + size + 'rem;'}>{tag}<span class="tag-count">{count}</span></a>;
       })}
     </div>

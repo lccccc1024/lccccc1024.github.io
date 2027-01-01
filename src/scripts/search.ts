@@ -1,13 +1,26 @@
 import Fuse from 'fuse.js';
 interface SearchPost { title: string; url: string; date: string; excerpt: string; categories: string[]; tags: string[] }
+let postsPromise: Promise<SearchPost[]> | null = null;
+function loadPosts(): Promise<SearchPost[]> {
+  if (!postsPromise) {
+    postsPromise = fetch('/search.json').then((response) => {
+      if (!response.ok) throw new Error('Search index unavailable');
+      return response.json() as Promise<SearchPost[]>;
+    }).catch((err) => {
+      postsPromise = null;
+      throw err;
+    });
+  }
+  return postsPromise;
+}
 export async function initSearch(inputId: string, resultsId: string, limit = 20) {
   const input = document.getElementById(inputId);
   const results = document.getElementById(resultsId);
   if (!(input instanceof HTMLInputElement) || !results) return;
+  if (input.dataset.searchBound) return;
+  input.dataset.searchBound = '1';
   try {
-    const response = await fetch('/search.json');
-    if (!response.ok) throw new Error('Search index unavailable');
-    const data: SearchPost[] = await response.json();
+    const data = await loadPosts();
     const fuse = new Fuse(data, { keys: ['title', 'excerpt', 'categories', 'tags'], threshold: 0.4 });
     const search = () => {
       const query = input.value.trim();
@@ -44,6 +57,7 @@ export async function initSearch(inputId: string, resultsId: string, limit = 20)
     input.addEventListener('input', search);
     search();
   } catch {
+    delete input.dataset.searchBound;
     results.style.display = 'block';
     results.textContent = '搜索暂不可用，请稍后重试';
   }

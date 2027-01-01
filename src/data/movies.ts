@@ -37,7 +37,6 @@ const data: Movie[] = [
     "genre": "剧情/家庭",
     "director": "蓝鸿春",
     "year": 2026,
-    "date": "NA",
     "cover": "/covers/movies/letter-to-grandma.webp"
   },
   {
@@ -142,19 +141,19 @@ const data: Movie[] = [
     "title": "鹿鼎记2：神龙教",
     "genre": "动作/喜剧/武侠/古装",
     "director": "王晶",
-    "year": 2023
+    "year": 1992
   },
   {
     "title": "鹿鼎记",
     "genre": "动作/喜剧/武侠/古装",
     "director": "王晶",
-    "year": 2023
+    "year": 1992
   },
   {
     "title": "赌侠",
     "genre": "剧情/喜剧",
     "director": "王晶",
-    "year": 2023
+    "year": 1990
   },
   {
     "title": "八角笼中",

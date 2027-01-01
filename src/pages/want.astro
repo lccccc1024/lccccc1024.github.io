@@ -47,7 +47,7 @@ wishlist.forEach(item => {
               <td data-label="链接">
                 {item.link && String(item.link).startsWith('http')
                   ? <a href={item.link} target="_blank" rel="noopener noreferrer">{item.link_text || '链接'}</a>
-                  : (item.link || 'N/A')}
+                  : (item.link || item.link_text || 'N/A')}
               </td>
               <td data-label="日期">{item.date || ''}</td>
             </tr>

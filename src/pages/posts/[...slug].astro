@@ -64,11 +64,11 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
 ---
 
 <PageLayout title={post.data.title} description={postExcerpt} math={post.data.math}>
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
   <div class="post-layout">
-  <article class="post-card post-body">
+  <article class="post-card post-body" data-pagefind-body>
     <header class="post-header">
-      <h1 class="post-title" transition:name={postTransitionName(post.id)}>{post.data.title}</h1>
+      <h1 class="post-title" transition:name={postTransitionName(post.id)} data-pagefind-meta="title">{post.data.title}</h1>
       <div class="post-meta">
         <time datetime={postDateIso}>{fmt(post.data.date)}</time>
         <span class="meta-separator">·</span>
@@ -87,7 +87,7 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
           </>
         )}
         <span class="meta-separator">·</span>
-        <button class="copy-link-btn" id="copy-link-btn" title="复制链接" aria-label="复制文章链接">复制链接</button>
+        <button class="copy-link-btn" id="copy-link-btn" title="复制链接" aria-label="复制文章链接" data-pagefind-ignore>复制链接</button>
       </div>
     </header>
 
@@ -96,6 +96,7 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
       id="post-age-notice"
       data-post-date={postDateIso}
       hidden={postAge < 1}
+      data-pagefind-ignore
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="12" x2="12" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/><line x1="12" y1="12" x2="16" y2="12"/></svg>
       <span id="post-age-text">本文写于 {Math.max(1, postAge)} 年前，内容可能已过时</span>
@@ -107,7 +108,7 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
 
     <!-- Series navigation -->
     {seriesPosts.length > 1 && (
-      <div class="post-series">
+      <div class="post-series" data-pagefind-ignore>
         <h4 class="post-series-title">📚 系列文章</h4>
         <ul class="post-series-list">
           {seriesPosts.map(sp => (
@@ -120,12 +121,12 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
     )}
 
     <!-- Signature -->
-    <div class="post-signature">
+    <div class="post-signature" data-pagefind-ignore>
       <p>{pickSignature(post.id)}</p>
       <span class="post-signature-author">—— 闲话</span>
     </div>
 
-    <nav class="post-nav">
+    <nav class="post-nav" data-pagefind-ignore>
       <div class="post-nav-prev">
         {prev && (
           <a href={`/posts/${prev.id}/`} rel="prev">

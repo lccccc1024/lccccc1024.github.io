@@ -104,12 +104,7 @@ function bookStatus(date: string | null | undefined): string {
   <a href="/" class="page-end">← 返回首页</a>
   <script is:inline src="/js/list-pages.js" defer></script>
   <script>
-    import { cleanupTiltCards, initTiltCards } from '../scripts/tilt-cards';
-    const w = window as Window & { __xianhuaReadlistTiltBound?: boolean };
-    if (!w.__xianhuaReadlistTiltBound) {
-      w.__xianhuaReadlistTiltBound = true;
-      document.addEventListener('astro:before-swap', cleanupTiltCards);
-      document.addEventListener('astro:page-load', initTiltCards);
-    }
+    import { bindTiltCardsPage } from '../scripts/tilt-cards';
+    bindTiltCardsPage();
   </script>
 </PageLayout>

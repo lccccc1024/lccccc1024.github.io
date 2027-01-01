@@ -14,17 +14,23 @@
 
 ## 项目结构
 
-```
+```text
 src/
-├── layouts/        # 布局组件
-├── pages/          # 页面路由
-├── content/posts/  # 博客文章 (MD)
-├── data/           # 数据文件
-components/         # - (页面内联组件)
+├── layouts/        # 布局组件（BaseLayout / PageLayout）
+├── pages/          # 页面路由（文章、归档、统计、清单等）
+├── content/posts/  # 博客文章（Markdown）
+├── data/           # 清单与足迹数据（books / movies / places / wishlist / signature）
+├── scripts/        # 客户端 TS 模块（Bento、搜索、3D 视差卡片）
+├── utils/          # 文章处理与字数/摘要工具
+└── content.config.ts
 public/
-├── css/            # 全局样式
-├── js/             # JavaScript 功能
+├── css/            # 模块化全局与页面样式
+├── js/             # 客户端交互脚本
+├── covers/         # 书影封面资源（WebP）
+├── map.html        # 足迹地图页面（高德地图 iframe）
 └── sw.js           # Service Worker
+scripts/            # 构建与检查脚本（断链检查、SW 版本化、Windows Vite 补丁）
+tests/              # Playwright 回归测试
 ```
 
 ## 本地开发
@@ -33,7 +39,7 @@ public/
 npm install
 npm run dev      # http://localhost:4321
 npm run build:all # 构建生产版本、搜索索引和版本化离线缓存
-npm run verify   # 类型检查、生产构建、浏览器回归测试
+npm run verify   # 类型检查、生产构建、站内断链检查、浏览器回归测试
 ```
 
 > **Windows 说明**：Vite 8 的 SSR module runner 会把 node_modules 里的 CJS 依赖
@@ -49,7 +55,8 @@ npm run verify   # 类型检查、生产构建、浏览器回归测试
 - 📊 写作统计热力图
 - 🔍 模糊搜索 + 静态索引
 - 📡 RSS Feed + Sitemap
-- 🎨 50+ 项视觉动效
+- 🎨 极简克制动效（View Transitions 软切页、首页 Bento 橱窗、书影 3D 视差卡片）
+- 🗺️ 个人足迹地图、电影/阅读/心愿单清单
 
 ## 部署
 
@@ -61,7 +68,7 @@ npm run verify   # 类型检查、生产构建、浏览器回归测试
 `npm run check` 执行 Astro/TypeScript 检查，`npm test` 对已构建的 `dist` 运行浏览器回归测试。
 `npm audit` 检查依赖漏洞。PR 和 main 推送都会运行检查，仅 main 推送或手动运行会部署。
 
-页面采用标准浏览器导航，每个页面独立初始化交互。跨页过渡动画已移除，避免路由切换后的监听器和动画残留。
+页面已启用 Astro `<ClientRouter />`（View Transitions 软切页），各脚本通过 `astro:page-load` 与 `astro:before-swap` 管理事件绑定与清理，并在切页时保留当前暗色/浅色主题状态。
 Service Worker 在生产构建结束后按产物内容生成版本，在线重新请求资源，断网时读取已缓存资源。
 图片及 robots.txt 等公开资源必须放入 `public/`；站点图标实际尺寸为 256×256。
 
@@ -84,4 +91,4 @@ Service Worker 在生产构建结束后按产物内容生成版本，在线重�
 代码侧的保障：`sw.js` 由 `scripts/version-sw.cjs` 按产物内容生成版本号，在线时走网络优先，
 断网才读缓存，因此不会长期停留在旧版本。
 
-详见 [修复后审查报告](AUDIT_REPORT.md)。
+历史审查记录见 [2026-09-09 修复后审查报告](AUDIT_REPORT.md)。

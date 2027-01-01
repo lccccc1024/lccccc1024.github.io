@@ -40,7 +40,9 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
           <li class="archive-item">
             <span class="archive-date">{fmt(post.data.date)}</span>
             <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-            <span class="archive-category">{post.data.tags?.[0]}</span>
+            {post.data.tags?.length > 0 && (
+              <span class="archive-category">{post.data.tags[0]}</span>
+            )}
           </li>
         ))}
       </ul>

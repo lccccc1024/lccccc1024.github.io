@@ -6,7 +6,12 @@
     if (window.__xianhuaCodeCopyBound) return;
     window.__xianhuaCodeCopyBound = true;
 
+    let lastNavId = -1;
+
     function init_copy() {
+        const navId = window.__xianhuaNavId || 0;
+        if (lastNavId === navId) return;
+        lastNavId = navId;
         let codeBlocks = document.querySelectorAll('pre.astro-code');
 
         codeBlocks.forEach(function(block) {

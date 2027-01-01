@@ -1,4 +1,12 @@
-const data = [
+export interface WishlistItem {
+  title: string;
+  price: number;
+  link?: string;
+  link_text?: string;
+  date?: string;
+}
+
+const data: WishlistItem[] = [
   {
     "title": "房子",
     "price": 1200000,
@@ -57,6 +65,12 @@ const data = [
     "link": "https://e.tb.cn/h.Ra7uwCasgVEOwaV?tk=1yuO5KDQKlq",
     "link_text": "淘宝",
     "date": "2026-04"
+  },
+  {
+    "title": "14寸 MacBook Pro (ProLED XDR显示屏)",
+    "price": 22999,
+    "link": "N/A",
+    "link_text": "N/A"
   }
 ];
 export default data;

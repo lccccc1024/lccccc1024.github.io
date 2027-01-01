@@ -1,9 +1,12 @@
 type TiltWindow = Window & {
   __xianhuaTiltCleanup?: () => void;
+  __xianhuaTiltPageBound?: boolean;
+  __xianhuaNavId?: number;
 };
 
 const MAX_TILT_DEG = 5.5;
 const win = window as TiltWindow;
+let lastTiltNavId = -1;
 
 export function cleanupTiltCards() {
   if (win.__xianhuaTiltCleanup) {
@@ -82,4 +85,19 @@ export function initTiltCards() {
     rafs.clear();
     for (const fn of cleanups) fn();
   };
+}
+
+export function bindTiltCardsPage() {
+  if (win.__xianhuaTiltPageBound) return;
+  win.__xianhuaTiltPageBound = true;
+  document.addEventListener('astro:before-swap', () => {
+    lastTiltNavId = -1;
+    cleanupTiltCards();
+  });
+  document.addEventListener('astro:page-load', () => {
+    const navId = win.__xianhuaNavId || 0;
+    if (lastTiltNavId === navId) return;
+    lastTiltNavId = navId;
+    initTiltCards();
+  });
 }

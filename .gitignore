@@ -1,13 +1,3 @@
-# Jekyll
-_site/
-.jekyll-cache/
-.jekyll-metadata
-.sass-cache/
-
-# Ruby
-Gemfile
-Gemfile.lock
-
 # macOS
 .DS_Store
 
@@ -16,11 +6,6 @@ Gemfile.lock
 
 dist
 node_modules
-
-
-
-# Jekyll legacy
-assets/
 
 .astro/
 test-results/

@@ -27,6 +27,11 @@ test('search works after navigation and uses one command panel', async ({ page }
   await page.keyboard.press('Control+k');
   await page.locator('#cmdk-input').fill('Kindle');
   await expect(page.locator('.cmdk-result-item').first()).toBeVisible();
+  const excerpts = page.locator('.cmdk-result-excerpt');
+  const excerptCount = await excerpts.count();
+  for (let i = 0; i < excerptCount; i++) {
+    expect(await excerpts.nth(i).textContent()).not.toMatch(/<\/?mark/i);
+  }
   await expect(page.locator('.cmdk-overlay')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.goto('/404.html');
@@ -268,6 +273,7 @@ test('tilt cards stay responsive and cmdk quick actions work', async ({ page }) 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/light/');
   await expect(page.locator('.tilt-card.poster-card.has-cover')).toHaveCount(8);
+  await expect(page.locator('.tilt-card img.lightbox-attached')).toHaveCount(0);
   const movieImgs = page.locator('.tilt-card.poster-card.has-cover img');
   for (let i = 0; i < 8; i++) {
     await movieImgs.nth(i).scrollIntoViewIfNeeded();
@@ -277,12 +283,49 @@ test('tilt cards stay responsive and cmdk quick actions work', async ({ page }) 
 
   await page.goto('/readlist/');
   await expect(page.locator('.tilt-card.book-card.has-cover')).toHaveCount(8);
+  await expect(page.locator('.tilt-card img.lightbox-attached')).toHaveCount(0);
   const bookImgs = page.locator('.tilt-card.book-card.has-cover img');
   for (let i = 0; i < 8; i++) {
     await bookImgs.nth(i).scrollIntoViewIfNeeded();
     await expect.poll(() => bookImgs.nth(i).evaluate(el => el.complete && el.naturalWidth > 0)).toBeTruthy();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+
+  expect(errors).toEqual([]);
+});
+
+test('list-pages stays isolated from posts, sorts empty/range dates, and want shows link_text', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+
+  await page.goto('/want/');
+  const glassesRow = page.locator('tbody tr').filter({ hasText: '米家方框尼龙偏光太阳镜' });
+  await expect(glassesRow).toContainText('已购');
+  await expect(glassesRow).not.toContainText('N/A');
+  const mbpRow = page.locator('tbody tr').filter({ hasText: '14寸 MacBook Pro (ProLED XDR显示屏)' });
+  await expect(mbpRow).toContainText('22999.00');
+  const footerYear = Number(await page.locator('#footer-year').textContent());
+  expect(footerYear).toBeGreaterThanOrEqual(2027);
+
+  await page.goto('/places/');
+  const dateHeader = page.locator('.list-page-content thead th').nth(2);
+  await dateHeader.click();
+  const datesAsc = await page.locator('.list-page-content tbody tr td:nth-child(3)').allTextContents();
+  const idxOct = datesAsc.findIndex(d => d.startsWith('2026-10-03'));
+  const idxDec = datesAsc.findIndex(d => d.startsWith('2026-12-20'));
+  expect(idxOct).toBeGreaterThanOrEqual(0);
+  expect(idxDec).toBeGreaterThan(idxOct);
+  expect(datesAsc[datesAsc.length - 1]).toBe('—');
+
+  // 从清单页软切页进入含表格的文章页，验证表格不会被误绑排序/筛选
+  await page.locator('.top-nav a[href="/archive/"]').click();
+  await page.waitForURL('**/archive/');
+  await page.locator('.archive-item a').filter({ hasText: 'Intel' }).first().click();
+  await page.waitForURL('**/posts/**');
+  await expect(page.locator('.post-content table').first()).toBeVisible();
+  await expect(page.locator('.post-content table[data-sort-bound]')).toHaveCount(0);
+  await expect(page.locator('.post-content table th[aria-sort]')).toHaveCount(0);
+  await expect(page.locator('.list-filter-bar')).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });

@@ -9,6 +9,7 @@ export interface Props {
 }
 
 const { title, description, math, pageStyles = [] } = Astro.props;
+const currentYear = new Date().getFullYear();
 ---
 
 <BaseLayout title={title} description={description} math={math} pageStyles={pageStyles}>
@@ -62,7 +63,7 @@ const { title, description, math, pageStyles = [] } = Astro.props;
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="footer-copy">&copy; 2026 Lcc</span>
+      <span class="footer-copy">&copy; <span id="footer-year">{currentYear}</span> Lcc</span>
       <span class="footer-powered">把日常写成值得回看的片段 · Astro</span>
     </div>
   </footer>
@@ -126,6 +127,13 @@ const { title, description, math, pageStyles = [] } = Astro.props;
         if (link.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
+
+      // 页脚年份动态同步（防止跨年未重新构建时停留在旧年份）
+      const footerYear = document.getElementById('footer-year');
+      if (footerYear) {
+        const builtYear = Number(footerYear.textContent) || 0;
+        footerYear.textContent = String(Math.max(builtYear, new Date().getFullYear()));
+      }
 
       // 移动端抽屉
       const hamburger = document.getElementById('nav-hamburger');

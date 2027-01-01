@@ -88,12 +88,7 @@ function movieTone(genre: string): string {
   <a href="/" class="page-end">← 返回首页</a>
   <script is:inline src="/js/list-pages.js" defer></script>
   <script>
-    import { cleanupTiltCards, initTiltCards } from '../scripts/tilt-cards';
-    const w = window as Window & { __xianhuaLightTiltBound?: boolean };
-    if (!w.__xianhuaLightTiltBound) {
-      w.__xianhuaLightTiltBound = true;
-      document.addEventListener('astro:before-swap', cleanupTiltCards);
-      document.addEventListener('astro:page-load', initTiltCards);
-    }
+    import { bindTiltCardsPage } from '../scripts/tilt-cards';
+    bindTiltCardsPage();
   </script>
 </PageLayout>
