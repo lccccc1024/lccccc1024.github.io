@@ -266,6 +266,7 @@ const postDateIso = post.data.date.toISOString().slice(0, 10);
     if (!postWin.__xianhuaPostBound) {
       postWin.__xianhuaPostBound = true;
       document.addEventListener('astro:page-load', initPostPage);
+      initPostPage();
     }
   </script>
 </PageLayout>
