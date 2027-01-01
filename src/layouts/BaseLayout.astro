@@ -111,29 +111,93 @@ const csp = [
       window.__xianhuaBaseInit = true;
 
       const initProgress = () => {
-        if (window.__xianhuaProgressScroll) {
-          window.removeEventListener('scroll', window.__xianhuaProgressScroll);
-          window.__xianhuaProgressScroll = null;
+        if (window.__xianhuaProgressCleanup) {
+          window.__xianhuaProgressCleanup();
+          window.__xianhuaProgressCleanup = null;
         }
         const bar = document.getElementById('progress-bar');
         const pct = document.getElementById('read-progress-text');
-        if (!bar) return;
+        const btn = document.getElementById('back-to-top');
+        const ring = document.getElementById('ring-fill');
+        if (!bar && !btn) return;
 
-        const update = () => {
+        const circumference = 119.38;
+        let docHeight = 0;
+        let rafId = 0;
+        let lastVisible = null;
+        let lastPct = -1;
+        let lastDash = '';
+
+        const measure = () => {
+          docHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        };
+
+        const flush = () => {
+          rafId = 0;
           const scrollTop = window.scrollY;
-          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
           const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-          bar.style.width = (progress * 100) + '%';
-          if (pct) {
-            const p = Math.round(progress * 100);
-            pct.textContent = p + '%';
-            pct.classList.toggle('visible', scrollTop > 300);
+          if (bar) bar.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
+
+          const visible = scrollTop > 300;
+          if (visible !== lastVisible) {
+            lastVisible = visible;
+            if (pct) pct.classList.toggle('visible', visible);
+            if (btn) btn.classList.toggle('visible', visible);
+          }
+
+          if (visible) {
+            if (pct) {
+              const p = Math.round(progress * 100);
+              if (p !== lastPct) {
+                lastPct = p;
+                pct.textContent = p + '%';
+              }
+            }
+            if (ring) {
+              const dash = (circumference * (1 - progress)).toFixed(2);
+              if (dash !== lastDash) {
+                lastDash = dash;
+                ring.style.strokeDashoffset = dash;
+              }
+            }
           }
         };
 
-        update();
-        window.__xianhuaProgressScroll = update;
-        window.addEventListener('scroll', update, { passive: true });
+        const schedule = () => {
+          if (!rafId) rafId = window.requestAnimationFrame(flush);
+        };
+
+        const onResize = () => {
+          measure();
+          schedule();
+        };
+
+        measure();
+        flush();
+
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('load', onResize, { once: true });
+
+        let ro = null;
+        if (typeof ResizeObserver !== 'undefined' && document.body) {
+          ro = new ResizeObserver(onResize);
+          ro.observe(document.body);
+        }
+
+        window.__xianhuaProgressCleanup = () => {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          window.removeEventListener('scroll', schedule);
+          window.removeEventListener('resize', onResize);
+          window.removeEventListener('load', onResize);
+          if (ro) {
+            ro.disconnect();
+            ro = null;
+          }
+        };
       };
 
       document.addEventListener('astro:page-load', initProgress);

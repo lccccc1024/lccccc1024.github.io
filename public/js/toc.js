@@ -2,12 +2,21 @@
   if (window.__xianhuaTocBound) return;
   window.__xianhuaTocBound = true;
 
-  let boundScroll;
+  let boundScroll, boundResize, boundLoad;
+  let rafId = 0;
   let lastNavId = -1;
 
   function cleanup() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
     if (boundScroll) window.removeEventListener('scroll', boundScroll);
+    if (boundResize) window.removeEventListener('resize', boundResize);
+    if (boundLoad) window.removeEventListener('load', boundLoad);
     boundScroll = null;
+    boundResize = null;
+    boundLoad = null;
     let oldToc = document.querySelector('.post-toc');
     if (oldToc) oldToc.remove();
   }
@@ -80,32 +89,57 @@
       });
     });
 
-    // === Active section tracking ===
+    // === Active section tracking（缓存标题偏移 + rAF 节流，消除滚动重排） ===
     let tocLinks = list.querySelectorAll('a');
     if (tocLinks.length === 0) return;
 
-    function updateActive() {
+    let headingList = Array.from(headings);
+    let tops = [];
+    let lastActiveIndex = -2;
+
+    function measureTops() {
+      let sy = window.scrollY;
+      tops = headingList.map(function(h) {
+        return h.getBoundingClientRect().top + sy;
+      });
+    }
+
+    function flushActive() {
+      rafId = 0;
       let scrollY = window.scrollY;
       let activeIndex = -1;
 
-      for (let i = 0; i < headings.length; i++) {
-        let h = headings[i];
-        let rect = h.getBoundingClientRect();
-        let offsetTop = rect.top + window.scrollY;
-        // Consider a heading "active" if it's at or above the viewport top + 120px offset
-        if (offsetTop < scrollY + 200) {
+      for (let i = 0; i < tops.length; i++) {
+        if (tops[i] < scrollY + 200) {
           activeIndex = i;
         }
       }
 
-      tocLinks.forEach(function(link, i) {
-        link.classList.toggle('toc-active', i === activeIndex);
-      });
+      if (activeIndex !== lastActiveIndex) {
+        lastActiveIndex = activeIndex;
+        tocLinks.forEach(function(link, i) {
+          link.classList.toggle('toc-active', i === activeIndex);
+        });
+      }
     }
 
-    updateActive();
-    boundScroll = updateActive;
+    function scheduleActive() {
+      if (!rafId) rafId = requestAnimationFrame(flushActive);
+    }
+
+    function onResize() {
+      measureTops();
+      scheduleActive();
+    }
+
+    measureTops();
+    flushActive();
+    boundScroll = scheduleActive;
+    boundResize = onResize;
+    boundLoad = onResize;
     window.addEventListener('scroll', boundScroll, { passive: true });
+    window.addEventListener('resize', boundResize, { passive: true });
+    window.addEventListener('load', boundLoad, { once: true });
   }
 
   document.addEventListener('astro:page-load', buildTOC);

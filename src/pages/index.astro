@@ -150,7 +150,7 @@ const routePolyline = routePoints.map((p) => `${p.x},${p.y}`).join(' ');
                 <polyline points={routePolyline} class="deck-route-line" />
                 {routePoints.map((pt) => (
                   <g>
-                    {pt.isLast && <circle cx={pt.x} cy={pt.y} r="5.5" class="deck-route-pulse" />}
+                    {pt.isLast && <circle cx={pt.x} cy={pt.y} r="7.2" class="deck-route-pulse" />}
                     <circle cx={pt.x} cy={pt.y} r={pt.isLast ? 3.8 : 2.6} class={pt.isLast ? 'deck-route-dot is-last' : 'deck-route-dot'} />
                   </g>
                 ))}
@@ -213,7 +213,7 @@ const routePolyline = routePoints.map((p) => `${p.x},${p.y}`).join(' ');
             {mapPoints.map((pt) => (
               <g>
                 {pt.isLatest && (
-                  <circle cx={pt.x} cy={pt.y} r="5" class="bento-dot-pulse" />
+                  <circle cx={pt.x} cy={pt.y} r="6.8" class="bento-dot-pulse" />
                 )}
                 <circle
                   cx={pt.x}

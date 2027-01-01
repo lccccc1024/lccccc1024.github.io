@@ -30,8 +30,13 @@ export function initTiltCards() {
 
   for (const card of cards) {
     let rafId = 0;
+    let rect: DOMRect | null = null;
     let px = 0.5;
     let py = 0.5;
+
+    const invalidate = () => {
+      rect = null;
+    };
 
     const apply = () => {
       rafId = 0;
@@ -43,8 +48,12 @@ export function initTiltCards() {
       card.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
     };
 
+    const onEnter = () => {
+      rect = card.getBoundingClientRect();
+    };
+
     const onMove = (e: PointerEvent) => {
-      const rect = card.getBoundingClientRect();
+      if (!rect) rect = card.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
@@ -64,6 +73,7 @@ export function initTiltCards() {
         rafs.delete(rafId);
         rafId = 0;
       }
+      rect = null;
       card.classList.remove('is-tilting');
       card.style.setProperty('--rx', '0deg');
       card.style.setProperty('--ry', '0deg');
@@ -71,12 +81,18 @@ export function initTiltCards() {
       card.style.setProperty('--gy', '50%');
     };
 
+    card.addEventListener('pointerenter', onEnter);
     card.addEventListener('pointermove', onMove, { passive: true });
     card.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', invalidate, { passive: true });
+    window.addEventListener('resize', invalidate, { passive: true });
     cleanups.push(() => {
       card.classList.remove('is-tilting');
+      card.removeEventListener('pointerenter', onEnter);
       card.removeEventListener('pointermove', onMove);
       card.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', invalidate);
+      window.removeEventListener('resize', invalidate);
     });
   }
 

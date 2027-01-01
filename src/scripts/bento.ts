@@ -102,20 +102,54 @@ export function initBento() {
   }
 
   if (grid) {
-    // 1. 鼠标跟随边框微光（仅桌面端精确指针且未减弱动效）
+    // 1. 鼠标跟随边框微光（缓存 DOMRect，仅更新当前悬停卡片，消除无关卡片重算）
     if (finePointer && !reducedMotion) {
       const cards = Array.from(grid.querySelectorAll<HTMLElement>('.bento-card'));
+      let rects: DOMRect[] | null = null;
+      let activeCardIdx = -1;
       let moveRaf = 0;
       let lastX = -999;
       let lastY = -999;
 
+      const measure = () => {
+        rects = cards.map((card) => card.getBoundingClientRect());
+      };
+
+      const invalidate = () => {
+        rects = null;
+      };
+
+      const clearActiveCard = () => {
+        if (activeCardIdx >= 0 && cards[activeCardIdx]) {
+          cards[activeCardIdx].style.setProperty('--mx', '-999px');
+          cards[activeCardIdx].style.setProperty('--my', '-999px');
+        }
+        activeCardIdx = -1;
+      };
+
       const flush = () => {
         moveRaf = 0;
-        for (const card of cards) {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${lastX - rect.left}px`);
-          card.style.setProperty('--my', `${lastY - rect.top}px`);
+        if (!rects) measure();
+        const cached = rects!;
+        let hitIdx = -1;
+        for (let i = 0; i < cached.length; i++) {
+          const r = cached[i];
+          if (lastX >= r.left && lastX <= r.right && lastY >= r.top && lastY <= r.bottom) {
+            hitIdx = i;
+            break;
+          }
         }
+        if (hitIdx !== activeCardIdx) clearActiveCard();
+        if (hitIdx >= 0) {
+          activeCardIdx = hitIdx;
+          const r = cached[hitIdx];
+          cards[hitIdx].style.setProperty('--mx', `${lastX - r.left}px`);
+          cards[hitIdx].style.setProperty('--my', `${lastY - r.top}px`);
+        }
+      };
+
+      const onEnter = () => {
+        measure();
       };
 
       const onMove = (e: PointerEvent) => {
@@ -132,17 +166,21 @@ export function initBento() {
           cancelAnimationFrame(moveRaf);
           moveRaf = 0;
         }
-        for (const card of cards) {
-          card.style.setProperty('--mx', '-999px');
-          card.style.setProperty('--my', '-999px');
-        }
+        rects = null;
+        clearActiveCard();
       };
 
+      grid.addEventListener('pointerenter', onEnter);
       grid.addEventListener('pointermove', onMove, { passive: true });
       grid.addEventListener('pointerleave', onLeave);
+      window.addEventListener('scroll', invalidate, { passive: true });
+      window.addEventListener('resize', invalidate, { passive: true });
       cleanups.push(() => {
+        grid.removeEventListener('pointerenter', onEnter);
         grid.removeEventListener('pointermove', onMove);
         grid.removeEventListener('pointerleave', onLeave);
+        window.removeEventListener('scroll', invalidate);
+        window.removeEventListener('resize', invalidate);
       });
     }
 
