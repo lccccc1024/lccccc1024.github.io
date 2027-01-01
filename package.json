@@ -24,7 +24,7 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
-    "astro": "~7.4.4",
+    "astro": "~7.5.4",
     "fuse.js": "^7.5.0",
     "katex": "^0.19.7",
     "pagefind": "^1.5.2"
