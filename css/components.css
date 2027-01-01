@@ -647,17 +647,6 @@ html.dark .post-content pre.astro-code {
   color: var(--text-tertiary);
 }
 
-/* 旧占位封面关闭动画 */
-.home-thumb-placeholder {
-  animation: none;
-  background: var(--bg-code);
-}
-
-.home-thumb-placeholder::before,
-.home-thumb-placeholder::after {
-  content: none;
-}
-
 @media (max-width: 1100px) {
   .post-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -724,11 +713,9 @@ html.dark .post-content pre.astro-code {
   transform: none;
 }
 
-/* 3. 取消旧版无限循环装饰（404 弹跳、封面漂移）；保留新版首屏 Hero 入场 */
+/* 3. 取消旧版无限循环装饰（404 弹跳）；保留新版首屏 Hero 入场 */
 .error-404-num,
-.error-404-zero,
-.home-thumb-placeholder,
-.home-thumb-placeholder::after {
+.error-404-zero {
   animation: none !important;
 }
 

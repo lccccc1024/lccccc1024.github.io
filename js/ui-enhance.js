@@ -3,7 +3,12 @@
   if (window.__xianhuaUiEnhanceBound) return;
   window.__xianhuaUiEnhanceBound = true;
 
+  let lastNavId = -1;
+
   function init() {
+    const navId = window.__xianhuaNavId || 0;
+    if (lastNavId === navId) return;
+    lastNavId = navId;
     // Code block language labels
     let highlights = document.querySelectorAll('.post-content pre.astro-code');
     highlights.forEach(function(block) {

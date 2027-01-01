@@ -7,6 +7,7 @@
   let pagefind, searchTimeout;
   let boundKeydown, boundClick;
   let searchGeneration = 0;
+  let lastNavId = -1;
 
   const QUICK_NAV = [
     { label: '随便看看', href: '/random/', meta: '随机一篇', icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>' },
@@ -17,9 +18,50 @@
     { label: '文章归档', href: '/archive/', meta: '全部文章', icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' },
   ];
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function buildSafeExcerpt(rawHtml, maxChars) {
+    const frag = document.createDocumentFragment();
+    if (!rawHtml) return frag;
+    const tpl = document.createElement('template');
+    tpl.innerHTML = String(rawHtml);
+    let remaining = maxChars;
+    let truncated = false;
+
+    const walk = (node, inMark) => {
+      if (truncated || remaining <= 0) {
+        if (node.nodeType === Node.TEXT_NODE && node.nodeValue && node.nodeValue.length > 0) {
+          truncated = true;
+        }
+        return;
+      }
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.nodeValue || '';
+        if (!text) return;
+        const slice = text.slice(0, remaining);
+        remaining -= slice.length;
+        if (inMark) {
+          const mark = document.createElement('mark');
+          mark.className = 'search-highlight';
+          mark.textContent = slice;
+          frag.appendChild(mark);
+        } else {
+          frag.appendChild(document.createTextNode(slice));
+        }
+        if (text.length > slice.length) truncated = true;
+        return;
+      }
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const isMark = inMark || node.tagName.toLowerCase() === 'mark';
+        node.childNodes.forEach(function(child) {
+          walk(child, isMark);
+        });
+      }
+    };
+
+    tpl.content.childNodes.forEach(function(child) {
+      walk(child, false);
+    });
+    if (truncated) frag.appendChild(document.createTextNode('…'));
+    return frag;
   }
 
   function renderQuickActions() {
@@ -60,6 +102,9 @@
   }
 
   function init() {
+    const navId = window.__xianhuaNavId || 0;
+    if (lastNavId === navId) return;
+    lastNavId = navId;
     cleanup();
 
     // Create DOM
@@ -201,12 +246,29 @@
             results.classList.add('has-results');
             return;
           }
-          results.innerHTML = data.map(function(item, i) {
-            return '<a href="' + escapeHtml(item.url) + '" class="cmdk-result-item" data-cmdk-item data-index="' + i + '">' +
-              '<span class="cmdk-result-title">' + escapeHtml(item.meta.title) + '</span>' +
-              (item.excerpt ? '<span class="cmdk-result-excerpt">' + escapeHtml(item.excerpt.slice(0, 100)) + '</span>' : '') +
-            '</a>';
-          }).join('');
+          results.replaceChildren();
+          data.forEach(function(item, i) {
+            const href = typeof item.url === 'string' && item.url.startsWith('/') ? item.url : '#';
+            const link = document.createElement('a');
+            link.href = href;
+            link.className = 'cmdk-result-item';
+            link.setAttribute('data-cmdk-item', '');
+            link.setAttribute('data-index', String(i));
+
+            const title = document.createElement('span');
+            title.className = 'cmdk-result-title';
+            title.textContent = item.meta && item.meta.title ? item.meta.title : '';
+            link.appendChild(title);
+
+            if (item.excerpt) {
+              const excerpt = document.createElement('span');
+              excerpt.className = 'cmdk-result-excerpt';
+              excerpt.appendChild(buildSafeExcerpt(item.excerpt, 100));
+              link.appendChild(excerpt);
+            }
+
+            results.appendChild(link);
+          });
           results.classList.add('has-results');
           selectedIndex = -1;
         });

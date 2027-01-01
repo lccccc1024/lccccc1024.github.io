@@ -3,6 +3,7 @@
   window.__xianhuaTocBound = true;
 
   let boundScroll;
+  let lastNavId = -1;
 
   function cleanup() {
     if (boundScroll) window.removeEventListener('scroll', boundScroll);
@@ -12,6 +13,9 @@
   }
 
   function buildTOC() {
+    const navId = window.__xianhuaNavId || 0;
+    if (lastNavId === navId) return;
+    lastNavId = navId;
     cleanup();
     let content = document.querySelector('.post-content');
     if (!content) return;

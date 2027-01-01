@@ -6,9 +6,13 @@
 if (window.__xianhuaListPagesBound) return;
 window.__xianhuaListPagesBound = true;
 
+function isEmptyCell(v) {
+    return !v || v === '—' || v === '-' || v === 'N/A' || v === 'NA';
+}
+
 // 表格排序功能
 function initTableSort() {
-    const tables = document.querySelectorAll('table');
+    const tables = document.querySelectorAll('.list-page-content table');
 
     tables.forEach(table => {
         if (table.dataset.sortBound) return;
@@ -44,18 +48,35 @@ function initTableSort() {
                 }
 
                 // 排序行
+                const dateRe = /^(\d{4}-\d{2}(?:-\d{2})?)/;
                 rows.sort((a, b) => {
                     let aVal = a.children[index]?.textContent.trim() || '';
                     let bVal = b.children[index]?.textContent.trim() || '';
 
-                    // 尝试数字排序
-                    if (/^\d{4}-\d{2}(?:-\d{2})?$/.test(aVal) && /^\d{4}-\d{2}(?:-\d{2})?$/.test(bVal)) {
-                        return isAsc ? bVal.localeCompare(aVal) : aVal.localeCompare(bVal);
-                    }
-                    const aNum = Number(aVal.replace(/[,¥￥$]/g, ''));
-                    const bNum = Number(bVal.replace(/[,¥￥$]/g, ''));
+                    const aEmpty = isEmptyCell(aVal);
+                    const bEmpty = isEmptyCell(bVal);
+                    if (aEmpty && bEmpty) return 0;
+                    if (aEmpty) return 1;
+                    if (bEmpty) return -1;
 
-                    if (!isNaN(aNum) && !isNaN(bNum)) {
+                    // 优先按开头的 ISO 日期排序（兼容区间日期如 2026-10-03 至 2026-10-04）
+                    const aDateMatch = dateRe.exec(aVal);
+                    const bDateMatch = dateRe.exec(bVal);
+                    if (aDateMatch && bDateMatch) {
+                        const cmp = aDateMatch[1].localeCompare(bDateMatch[1]);
+                        if (cmp !== 0) return isAsc ? -cmp : cmp;
+                        return isAsc
+                            ? bVal.localeCompare(aVal, 'zh-CN')
+                            : aVal.localeCompare(bVal, 'zh-CN');
+                    }
+
+                    // 仅在两个单元格去符号后均非空且为有限数值时做数字排序
+                    const aClean = aVal.replace(/[,¥￥$\s]/g, '');
+                    const bClean = bVal.replace(/[,¥￥$\s]/g, '');
+                    const aNum = aClean !== '' ? Number(aClean) : NaN;
+                    const bNum = bClean !== '' ? Number(bClean) : NaN;
+
+                    if (Number.isFinite(aNum) && Number.isFinite(bNum)) {
                         return isAsc ? bNum - aNum : aNum - bNum;
                     }
 
@@ -69,7 +90,7 @@ function initTableSort() {
                 rows.forEach(row => tbody.appendChild(row));
 
                 // 更新序号
-                updateRowNumbers(tbody);
+                updateRowNumbers(table, tbody);
             }
 
             th.addEventListener('click', sortTable);
@@ -83,17 +104,18 @@ function initTableSort() {
     });
 }
 
-// 更新行序号
-function updateRowNumbers(tbody) {
-    const rows = tbody.querySelectorAll('tr');
-    const total = rows.length;
+// 更新行序号（仅在首列表头为序号列时重排）
+function updateRowNumbers(table, tbody) {
+    const firstHeader = table.querySelector('thead th:first-child');
+    const headerText = firstHeader ? firstHeader.textContent.trim() : '';
+    if (headerText !== '#' && headerText !== '序号') return;
 
+    const rows = tbody.querySelectorAll('tr');
     rows.forEach((row, index) => {
         const firstCell = row.querySelector('td:first-child');
         if (firstCell) {
-            // 检查是否是数字（序号列）
             const currentVal = firstCell.textContent.trim();
-            if (!isNaN(parseInt(currentVal))) {
+            if (/^\d+$/.test(currentVal)) {
                 firstCell.textContent = index + 1;
             }
         }
@@ -140,7 +162,14 @@ function initTableFilter() {
 }
 
 // 页面加载完成后初始化表格排序与筛选
-function initList() { initTableSort(); initTableFilter(); }
+let lastNavId = -1;
+function initList() {
+    const navId = window.__xianhuaNavId || 0;
+    if (lastNavId === navId) return;
+    lastNavId = navId;
+    initTableSort();
+    initTableFilter();
+}
 document.addEventListener('astro:page-load', initList);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initList); else initList();
 

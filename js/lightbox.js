@@ -8,6 +8,8 @@
 
     let lightbox, lightboxImg;
     let boundKeydown;
+    let lastNavId = -1;
+    let lastTrigger = null;
 
     function cleanup() {
         if (boundKeydown) document.removeEventListener('keydown', boundKeydown);
@@ -16,6 +18,7 @@
             lightbox.classList.remove('active');
             document.body.style.overflow = '';
         }
+        lastTrigger = null;
     }
 
     function init(img) {
@@ -56,6 +59,7 @@
     }
 
     function open(img) {
+        lastTrigger = img;
         lightboxImg.src = img.src;
         lightboxImg.alt = img.alt || '';
         lightbox.classList.add('active');
@@ -66,11 +70,18 @@
     function close() {
         lightbox.classList.remove('active');
         document.body.style.overflow = '';
+        if (lastTrigger && document.contains(lastTrigger)) {
+            lastTrigger.focus();
+        }
+        lastTrigger = null;
     }
 
     function init_lightbox() {
+        const navId = window.__xianhuaNavId || 0;
+        if (lastNavId === navId) return;
+        lastNavId = navId;
         cleanup();
-        let images = document.querySelectorAll('.post-card img, .post-content img, article img');
+        let images = document.querySelectorAll('.post-content img');
         images.forEach(function(img) {
             if (img.closest('a')) return;
             init(img);

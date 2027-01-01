@@ -3,7 +3,12 @@
   if (window.__xianhuaImageBlurBound) return;
   window.__xianhuaImageBlurBound = true;
 
+  let lastNavId = -1;
+
   function init() {
+    const navId = window.__xianhuaNavId || 0;
+    if (lastNavId === navId) return;
+    lastNavId = navId;
     let images = document.querySelectorAll('.post-content img:not([data-no-blur]):not([data-blur-done])');
     images.forEach(function(img) {
       img.setAttribute('data-blur-done', '');

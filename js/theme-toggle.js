@@ -3,14 +3,20 @@
     window.__xianhuaThemeToggleBound = true;
 
     let boundMessage, boundClick, boundBtn;
+    let lastNavId = -1;
+    let lastGiscusTheme = null;
 
     function cleanup() {
         if (boundMessage) window.removeEventListener('message', boundMessage);
         if (boundClick && boundBtn) boundBtn.removeEventListener('click', boundClick);
         boundMessage = boundClick = boundBtn = null;
+        lastGiscusTheme = null;
     }
 
     function init() {
+        const navId = window.__xianhuaNavId || 0;
+        if (lastNavId === navId) return;
+        lastNavId = navId;
         cleanup();
         let btn = document.getElementById('theme-toggle-nav');
         if (!btn) return;
@@ -37,25 +43,28 @@
             btn.setAttribute('aria-pressed', isDark);
         }
 
-        function updateGiscusTheme(isDark) {
+        function updateGiscusTheme(isDark, force) {
             let giscus = document.querySelector('iframe.giscus-frame');
-            if (giscus) {
-                // 与 src/pages/posts/[...slug].astro 里的 THEMES 保持一致
-                giscus.contentWindow.postMessage({
-                    giscus: {
-                        setConfig: {
-                            theme: isDark
-                                ? 'https://blog.950922.xyz/giscus-theme-dark.css'
-                                : 'https://blog.950922.xyz/giscus-theme-light.css'
-                        }
+            if (!giscus || !giscus.contentWindow) return;
+            let theme = isDark
+                ? 'https://blog.950922.xyz/giscus-theme-dark.css'
+                : 'https://blog.950922.xyz/giscus-theme-light.css';
+            if (!force && lastGiscusTheme === theme) return;
+            lastGiscusTheme = theme;
+            // 与 src/pages/posts/[...slug].astro 里的 THEMES 保持一致
+            giscus.contentWindow.postMessage({
+                giscus: {
+                    setConfig: {
+                        theme: theme
                     }
-                }, 'https://giscus.app');
-            }
+                }
+            }, 'https://giscus.app');
         }
 
         boundMessage = function(e) {
             if (e.origin !== 'https://giscus.app') return;
-            updateGiscusTheme(document.documentElement.classList.contains('dark'));
+            if (!e.data || typeof e.data !== 'object' || !('giscus' in e.data)) return;
+            updateGiscusTheme(document.documentElement.classList.contains('dark'), false);
         };
         window.addEventListener('message', boundMessage);
 
@@ -68,7 +77,7 @@
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
             syncThemeColor(isDark);
             updateIcon();
-            updateGiscusTheme(isDark);
+            updateGiscusTheme(isDark, true);
             // Remove transition class after animation completes
             setTimeout(function() {
                 root.classList.remove('dark-mode-transitioning');

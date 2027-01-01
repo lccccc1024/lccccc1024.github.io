@@ -1,0 +1,1 @@
+import{t}from"./rolldown-runtime.B8xr6ykz.js";var e=t((()=>{var t=window;t.__xianhuaRandomBound||(t.__xianhuaRandomBound=!0,document.addEventListener(`astro:page-load`,()=>{let t=document.getElementById(`random-post`);if(!t)return;let e=JSON.parse(t.dataset.urls||`[]`);e.length&&window.location.replace(e[Math.floor(Math.random()*e.length)])}))}));export default e();
