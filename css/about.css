@@ -1,0 +1,518 @@
+/* =====================================================
+   关于页 · 先锋科技 Bento 布局（Direction 2）
+   作用域限定在 .about-page，不污染其他页面。
+   ===================================================== */
+
+.about-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 12px;
+}
+
+.about-page .about-card {
+  position: relative;
+  margin: 0;
+  padding: 26px 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+html.dark .about-page .about-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-sm);
+}
+
+.about-page .about-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.about-page .about-card p {
+  margin: 0;
+}
+
+/* ============ 顶部个人名片卡 ============ */
+
+.about-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(420px 260px at 88% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    radial-gradient(320px 220px at 74% 18%, rgba(6, 182, 212, 0.08), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.about-hero-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.about-avatar {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-code);
+  box-shadow: var(--shadow-sm);
+  object-fit: cover;
+}
+
+.about-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.about-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-light) 70%, var(--bg-card));
+  font: 11.5px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.about-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  animation: about-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes about-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.about-name {
+  margin: 12px 0 0;
+  font-size: clamp(28px, 3.6vw, 38px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.about-bio {
+  margin-top: 12px !important;
+  max-width: 44em;
+  font-size: 16.5px;
+  line-height: 1.78;
+  color: var(--text-secondary);
+}
+
+.about-hobbies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.about-hobby {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-light);
+  font: 12.5px/1.2 var(--font-mono);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.about-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.about-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.about-contact-btn svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}
+
+.about-contact-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  color: var(--accent);
+  background: var(--accent-light);
+  transform: translateY(-1px);
+}
+
+/* 顶部实时站点数据条 */
+.about-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-light);
+}
+
+.about-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.about-metric:hover {
+  background: var(--bg-hover);
+}
+
+.about-metric-val {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.about-metric:hover .about-metric-val {
+  color: var(--accent);
+}
+
+.about-metric-label {
+  font: 12.5px/1.3 var(--font-sans);
+  color: var(--text-tertiary);
+}
+
+/* ============ 通用卡片头部 ============ */
+
+.about-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.about-sec-title-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.about-sec-kicker {
+  font: 11px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.about-sec-link {
+  font: 13px/1 var(--font-sans);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.about-sec-link:hover {
+  color: var(--accent);
+}
+
+/* ============ 双列 Bento：装备 + 关于小站 ============ */
+
+.about-bento-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gear-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-body);
+  border: 1px solid var(--border-light);
+  transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+
+.gear-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  transform: translateY(-1px);
+}
+
+.gear-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.gear-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.gear-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gear-cat {
+  font: 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+}
+
+.gear-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.gear-note {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* 关于小站 */
+.about-site {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-site-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.78;
+  color: var(--text-secondary);
+}
+
+.stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.stack-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-code);
+  border: 1px solid var(--border-light);
+  font: 11.5px/1 var(--font-mono);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ============ 站内索引 3 列微卡片 ============ */
+
+.about-directory {
+  margin-top: 8px;
+}
+
+.dir-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dir-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+html.dark .dir-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-sm);
+}
+
+.dir-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.dir-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dir-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.dir-card:hover .dir-title {
+  color: var(--accent);
+}
+
+.dir-count {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-code);
+  font: 11px/1 var(--font-mono);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.dir-card:hover .dir-count {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.dir-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ============ 响应式 ============ */
+
+@media (max-width: 900px) {
+  .about-bento-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dir-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .about-page {
+    gap: 16px;
+  }
+
+  .about-page .about-card {
+    padding: 20px;
+  }
+
+  .about-hero-main {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .about-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+  }
+
+  .about-bio {
+    font-size: 15.5px;
+  }
+
+  .about-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 14px 10px;
+  }
+
+  .gear-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dir-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-dot {
+    animation: none;
+  }
+
+  .about-contact-btn,
+  .about-metric,
+  .about-sec-link,
+  .gear-item,
+  .dir-card,
+  .dir-title,
+  .dir-count {
+    transition: none;
+  }
+
+  .about-contact-btn:hover,
+  .gear-item:hover,
+  .dir-card:hover {
+    transform: none;
+  }
+}

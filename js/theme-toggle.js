@@ -25,7 +25,7 @@
 
         function syncThemeColor(isDark) {
             let meta = document.getElementById('meta-theme-color') || document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', isDark ? '#141413' : '#faf9f6');
+            if (meta) meta.setAttribute('content', isDark ? '#080c14' : '#f8fafc');
         }
 
         // Apply saved theme on navigation (FOUC only runs on first load)
