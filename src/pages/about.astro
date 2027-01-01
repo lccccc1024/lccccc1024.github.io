@@ -1,71 +1,205 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import { getPublishedPosts, wordCountOf } from '../utils/posts';
+import places from '../data/places';
+import movies from '../data/movies';
+import books from '../data/books';
+import wishlist from '../data/wishlist';
+
+const posts = await getPublishedPosts();
+const postCount = posts.length;
+const totalWords = posts.reduce((sum, p) => sum + wordCountOf(p.body), 0);
+const totalWordsK = (totalWords / 1000).toFixed(1);
+
+const years = posts.map((p) => p.data.date.getFullYear());
+const firstYear = years.length ? Math.min(...years) : new Date().getFullYear();
+const lastYear = years.length ? Math.max(...years) : firstYear;
+
+const catCount = new Set(posts.flatMap((p) => p.data.categories || [])).size;
+const tagCount = new Set(posts.flatMap((p) => p.data.tags || [])).size;
+
+const directory = [
+  { href: '/archive/', title: '文章归档', desc: '按年份回看所有写下的文字', count: `${postCount} 篇` },
+  { href: '/light/', title: '电影清单', desc: '银幕光影与近期观影海报', count: `${movies.length} 部` },
+  { href: '/readlist/', title: '阅读清单', desc: '翻过的书与在读/搁浅记录', count: `${books.length} 本` },
+  { href: '/places/', title: '足迹地图', desc: '去过的城市坐标与行程备注', count: `${places.length} 座` },
+  { href: '/want/', title: '心愿单', desc: '想买清单与已购装备账本', count: `${wishlist.length} 项` },
+  { href: '/stats/', title: '写作统计', desc: '字数趋势、分类分布与热力图', count: `${totalWordsK}k 字` },
+  { href: '/categories/', title: '文章分类', desc: '按主题浏览博客内容', count: `${catCount} 类` },
+  { href: '/tags/', title: '文章标签', desc: '按关键词检索散落的话题', count: `${tagCount} 个` },
+  { href: '/random/', title: '随便看看', desc: '随机跳转一篇旧文重读', count: '↗' },
+];
 ---
 
-<PageLayout title="关于我">
-  <div class="page-head">
-    <h1 class="page-title">关于</h1>
-    <p class="page-sub">记录生活，也记录折腾过的那些事。</p>
-  </div>
+<PageLayout title="关于" description="关于 Asa 与这个记录日常与技术折腾的小站" pageStyles={['/css/about.css']}>
+  <div class="about-page">
+    <section class="about-card about-hero" aria-label="个人简介">
+      <div class="about-hero-main">
+        <img class="about-avatar" src="/lccccc1024.png" alt="Asa 头像" width="72" height="72" />
+        <div class="about-identity">
+          <p class="about-kicker"><span class="about-dot" aria-hidden="true"></span>ABOUT · {firstYear} — {lastYear}</p>
+          <h1 class="about-name">Asa</h1>
+          <p class="about-bio">三十出头，白天搬砖，业余折腾技术与生活。带着相机和公路车到处走走，看电影、搭 NAS，顺手把值得回看的片段和踩过的坑写在这里。</p>
+          <div class="about-hobbies" aria-label="兴趣标签">
+            <span class="about-hobby">摄影 · Nikon Z30</span>
+            <span class="about-hobby">骑行 · 公路车</span>
+            <span class="about-hobby">观影 · 科幻与剧情</span>
+            <span class="about-hobby">折腾 · NAS &amp; 自托管</span>
+          </div>
+          <div class="about-contacts" aria-label="联系方式">
+            <a href="https://github.com/lccccc1024" class="about-contact-btn" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <a href="/feed.xml" class="about-contact-btn" aria-label="RSS 订阅">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20 5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z"/></svg>
+              <span>RSS 订阅</span>
+            </a>
+            <a href="mailto:asa.lu@outlook.com" class="about-contact-btn" aria-label="发送邮件">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              <span>邮箱</span>
+            </a>
+          </div>
+        </div>
+      </div>
 
-  <h2 class="section-title">自我介绍</h2>
-  <div class="about-card">
-    <p>一个喜欢记录生活的牛马。</p>
-    <p>这里是用来记录日常生活和技术笔记的地方。</p>
-  </div>
-
-  <h2 class="section-title">个人标签</h2>
-    <div class="about-card">
-      <ul>
-        <li>摄影师新手 📷</li>
-        <li>骑行爱好者 🚴</li>
-        <li>电影爱好者 🎬</li>
-        <li>NAS 玩家 🖥️</li>
-      </ul>
-    </div>
-
-    <h2 class="section-title">技能树</h2>
-    <div class="about-card">
-      <ul>
-        <li>日常记录：生活、杂记、周记</li>
-        <li>技术折腾：NAS、服务器、图床</li>
-        <li>兴趣爱好：摄影、骑行、观影</li>
-      </ul>
-    </div>
-
-    <h2 class="section-title">联系方式</h2>
-    <div class="about-card">
-      <div class="social-buttons">
-        <a href="https://github.com/lccccc1024" class="social-btn social-btn--github" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-          <span>GitHub</span>
+      <div class="about-metrics" aria-label="站点数据">
+        <a class="about-metric" href="/archive/">
+          <strong class="about-metric-val">{postCount}</strong>
+          <span class="about-metric-label">篇文章</span>
         </a>
-        <a href="/feed.xml" class="social-btn social-btn--blog" aria-label="RSS 订阅">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20 5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z"/></svg>
-          <span>RSS 订阅</span>
+        <a class="about-metric" href="/stats/">
+          <strong class="about-metric-val">{totalWordsK}k</strong>
+          <span class="about-metric-label">累计字数</span>
         </a>
-        <a href="mailto:asa.lu@outlook.com" class="social-btn social-btn--email" aria-label="邮箱">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          <span>邮箱</span>
+        <a class="about-metric" href="/places/">
+          <strong class="about-metric-val">{places.length}</strong>
+          <span class="about-metric-label">座城市</span>
+        </a>
+        <a class="about-metric" href="/light/">
+          <strong class="about-metric-val">{movies.length}</strong>
+          <span class="about-metric-label">部电影</span>
+        </a>
+        <a class="about-metric" href="/readlist/">
+          <strong class="about-metric-val">{books.length}</strong>
+          <span class="about-metric-label">本书籍</span>
         </a>
       </div>
+    </section>
+
+    <div class="about-bento-row">
+      <section class="about-card about-gear" aria-label="在用装备">
+        <div class="about-sec-head">
+          <div class="about-sec-title-wrap">
+            <h2>在用装备</h2>
+            <span class="about-sec-kicker">Uses / Gear</span>
+          </div>
+          <a class="about-sec-link" href="/want/">心愿单 →</a>
+        </div>
+
+        <div class="gear-grid">
+          <div class="gear-item">
+            <span class="gear-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </span>
+            <div class="gear-body">
+              <span class="gear-cat">摄影</span>
+              <strong class="gear-name">Nikon Z30</strong>
+              <span class="gear-note">16-50mm 套头 · 50-250mm VR 长焦</span>
+            </div>
+          </div>
+
+          <div class="gear-item">
+            <span class="gear-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+              </svg>
+            </span>
+            <div class="gear-body">
+              <span class="gear-cat">骑行</span>
+              <strong class="gear-name">喜德盛 AD300</strong>
+              <span class="gear-note">公路自行车 · 周末骑行与刷街</span>
+            </div>
+          </div>
+
+          <div class="gear-item">
+            <span class="gear-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="8" rx="2" ry="2"></rect>
+                <rect x="2" y="13" width="20" height="8" rx="2" ry="2"></rect>
+                <line x1="6" y1="7" x2="6.01" y2="7"></line>
+                <line x1="6" y1="17" x2="6.01" y2="17"></line>
+              </svg>
+            </span>
+            <div class="gear-body">
+              <span class="gear-cat">主力 / 折腾</span>
+              <strong class="gear-name">ThinkPad T480s &amp; fnOS</strong>
+              <span class="gear-note">日常折腾 · 自托管 NAS 影音库</span>
+            </div>
+          </div>
+
+          <div class="gear-item">
+            <span class="gear-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </span>
+            <div class="gear-body">
+              <span class="gear-cat">阅读</span>
+              <strong class="gear-name">Kindle (KOReader)</strong>
+              <span class="gear-note">越狱调校 · 沉浸式电子墨水阅读</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-card about-site" aria-label="关于小站">
+        <div class="about-sec-head">
+          <div class="about-sec-title-wrap">
+            <h2>关于小站</h2>
+            <span class="about-sec-kicker">Colophon</span>
+          </div>
+        </div>
+        <div class="about-site-copy">
+          <p>「闲话」用来收留两类内容：一类是日常切片、周记和旅行足迹；一类是 NAS、图床、硬件和工具链的折腾笔记。</p>
+          <p>保持静态、轻量、克制，没有广告和算法推荐，只留给以后的自己翻看，也欢迎顺路的朋友留言交流。</p>
+        </div>
+        <div class="stack-pills" aria-label="建站技术栈">
+          <span class="stack-pill">Astro 7</span>
+          <span class="stack-pill">Pagefind</span>
+          <span class="stack-pill">KaTeX</span>
+          <span class="stack-pill">Giscus</span>
+          <span class="stack-pill">GitHub Pages</span>
+        </div>
+      </section>
     </div>
 
-    <h2 class="section-title">其他页面</h2>
-    <div class="about-card">
-      <ul class="about-links">
-        <li><a href="/readlist/">阅读清单</a> - 读过的书</li>
-        <li><a href="/light/">电影清单</a> - 看过的电影</li>
-        <li><a href="/want/">心愿单</a> - 想要的东西</li>
-        <li><a href="/places/">足迹地图</a> - 去过的地方</li>
-        <li><a href="/archive/">文章归档</a> - 所有文章</li>
-        <li><a href="/categories/">文章分类</a> - 按分类浏览</li>
-        <li><a href="/tags/">文章标签</a> - 按标签浏览</li>
-        <li><a href="/stats/">写作统计</a> - 字数与热力图</li>
-        <li><a href="/random/">随便看看</a> - 随机读一篇</li>
-      </ul>
-    </div>
+    <section class="about-directory" aria-label="站内索引">
+      <div class="about-sec-head">
+        <div class="about-sec-title-wrap">
+          <h2>站内索引</h2>
+          <span class="about-sec-kicker">Directory</span>
+        </div>
+      </div>
+      <div class="dir-grid">
+        {directory.map((item) => (
+          <a class="dir-card" href={item.href}>
+            <div class="dir-card-top">
+              <strong class="dir-title">{item.title}</strong>
+              <span class="dir-count">{item.count}</span>
+            </div>
+            <span class="dir-desc">{item.desc}</span>
+          </a>
+        ))}
+      </div>
+    </section>
 
-    <hr class="page-rule" />
     <a href="/" class="page-end">← 返回首页</a>
+  </div>
 </PageLayout>

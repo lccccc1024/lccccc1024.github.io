@@ -308,6 +308,12 @@ test('tilt cards stay responsive and cmdk quick actions work', async ({ page }) 
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 
+  await page.goto('/about/');
+  await expect(page.locator('.about-hero')).toBeVisible();
+  await expect(page.locator('.gear-item')).toHaveCount(4);
+  await expect(page.locator('.dir-card')).toHaveCount(9);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+
   expect(errors).toEqual([]);
 });
 
